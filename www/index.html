@@ -157,6 +157,15 @@
             border-radius: 999px;
         }
 
+
+        @keyframes recBlinkAnim {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.15; }
+        }
+        .rec-blink {
+            animation: recBlinkAnim 1s infinite;
+        }
+
         /* Kotak Viewfinder Dinamis (Lanskap vs Potret) */
         #viewfinderFrame {
             transition: aspect-ratio 0.22s ease, max-width 0.22s ease;
@@ -190,15 +199,20 @@
                     </div>
                     <div>
                         <div class="flex items-center gap-2">
-                            <h1 class="brand-font font-extrabold text-sm sm:text-base tracking-wider text-zinc-900">CYBER-SHOT 0.2MP</h1>
+                            <h1 class="brand-font font-extrabold text-sm sm:text-base tracking-wider text-zinc-900">0.2MP</h1>
                             <span class="px-2 py-0.5 rounded-full bg-zinc-900/85 text-amber-300 font-mono text-[10px] font-bold">CCD SENSOR</span>
                         </div>
                         <p class="text-[11px] font-semibold text-zinc-700">Lensa Tetap f/2.8 • Resolusi Asli ~200.000 Piksel</p>
                     </div>
                 </div>
 
-                <!-- Status LED & Tombol Sumber Input -->
+                <!-- Status LED, Mode FOTO/VIDEO & Tombol Sumber Input -->
                 <div class="flex flex-wrap items-center gap-2">
+                    <div class="inline-flex rounded-xl bg-zinc-900/90 p-0.5 border border-black/30 shadow-inner" role="group" aria-label="Mode Kamera">
+                        <button id="modePhotoBtn" type="button" class="px-2.5 py-1 rounded-[10px] text-[11px] font-extrabold bg-orange-500 text-white cursor-pointer transition">FOTO</button>
+                        <button id="modeVideoBtn" type="button" class="px-2.5 py-1 rounded-[10px] text-[11px] font-extrabold text-zinc-300 hover:text-white cursor-pointer transition">VIDEO</button>
+                    </div>
+
                     <button id="topActivateCamBtn" type="button" class="hw-btn active-toggle px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer flex items-center gap-1.5" title="Paksa memicu permintaan izin kamera">
                         <span id="powerLed" class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
                         <span id="sourceModeBadge">IZINKAN KAMERA</span>
@@ -213,6 +227,7 @@
                         <span>Kamera HP</span>
                     </label>
                     <input id="nativeCameraCaptureInput" type="file" accept="image/*" capture="environment" class="hidden">
+                    <input id="nativeVideoCaptureInput" type="file" accept="video/*" capture="environment" class="hidden">
 
                     <!-- Tombol Upload Foto dari Galeri -->
                     <label for="uploadPhotoInput" class="hw-btn px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer flex items-center gap-1.5" title="Unggah foto dari galeri untuk diubah menjadi 0.2 MP">
@@ -249,7 +264,8 @@
                                 <!-- OSD Baris Atas -->
                                 <div class="flex items-center justify-between gap-2 drop-shadow-[0_1px_2px_rgba(0,0,0,0.95)]">
                                     <div class="flex items-center gap-2">
-                                        <span class="px-1.5 py-0.2 bg-emerald-500/25 border border-emerald-400/60 text-emerald-300 rounded text-sm">AUTO</span>
+                                        <span id="osdModeBadge" class="px-1.5 py-0.2 bg-emerald-500/25 border border-emerald-400/60 text-emerald-300 rounded text-sm">FOTO</span>
+                                        <span id="osdRecIndicator" class="hidden items-center gap-1 px-1.5 py-0.2 bg-red-600/85 border border-red-300/70 text-white rounded text-sm font-bold"><span class="w-2 h-2 rounded-full bg-white rec-blink"></span><span id="osdRecTimer">REC 00:00</span></span>
                                         <span id="osdResLabel" class="text-white">512x384 (0.20MP)</span>
                                         <span id="osdOrientBadge" class="px-1.5 py-0.2 bg-sky-500/25 border border-sky-400/60 text-sky-300 rounded text-xs">LANSKAP</span>
                                     </div>
@@ -343,12 +359,12 @@
                             <span class="text-[9px] font-extrabold">FLIP</span>
                         </button>
 
-                        <!-- Tombol Shutter Besar -->
+                        <!-- Tombol Shutter / Record Besar -->
                         <div class="flex flex-col items-center gap-1">
-                            <button id="shutterBtn" type="button" class="shutter-btn w-16 h-16 rounded-full border-4 border-zinc-700 flex items-center justify-center cursor-pointer" title="Jepret Foto 0.2 MP (Spasi)">
-                                <span class="w-11 h-11 rounded-full border border-zinc-400/70"></span>
+                            <button id="shutterBtn" type="button" class="shutter-btn w-16 h-16 rounded-full border-4 border-zinc-700 flex items-center justify-center cursor-pointer" title="Jepret Foto / Rekam Video 0.2 MP (Spasi)">
+                                <span id="shutterInnerCore" class="w-11 h-11 rounded-full border border-zinc-400/70 transition-all"></span>
                             </button>
-                            <span class="text-[10px] font-bold tracking-wider text-zinc-400 uppercase">JEPRET</span>
+                            <span id="shutterActionLabel" class="text-[10px] font-bold tracking-wider text-zinc-400 uppercase">JEPRET</span>
                         </div>
 
                         <!-- Tombol Flash -->
@@ -417,15 +433,29 @@
                             <input id="jpegQualityRange" type="range" min="10" max="90" step="5" value="45" class="w-full h-1.5 bg-zinc-700 rounded-lg">
                         </div>
 
-                        <!-- Toggle Stempel Tanggal & Suara Shutter -->
-                        <div class="grid grid-cols-2 gap-2 pt-1">
-                            <button id="timestampToggleBtn" type="button" class="hw-btn active-toggle py-2 px-2.5 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1.5 cursor-pointer">
+                        <!-- Pengaturan Frame Rate Video (FPS) -->
+                        <div class="space-y-1">
+                            <label for="videoFpsSelect" class="block text-[11px] font-bold text-zinc-300 uppercase tracking-wider">Frame Rate Video Retro (FPS)</label>
+                            <select id="videoFpsSelect" class="w-full px-3 py-2 rounded-xl bg-zinc-900/90 border border-white/15 text-white text-xs font-semibold outline-none focus:border-orange-500">
+                                <option value="12">12 FPS (Ponsel 2003 Jadul)</option>
+                                <option value="15" selected>15 FPS (Digicam 2003 Klasik)</option>
+                                <option value="24">24 FPS (Lebih Halus)</option>
+                            </select>
+                        </div>
+
+                        <!-- Toggle Stempel Tanggal, Suara Shutter & Mikrofon Video -->
+                        <div class="grid grid-cols-3 gap-1.5 pt-1">
+                            <button id="timestampToggleBtn" type="button" class="hw-btn active-toggle py-2 px-2 rounded-xl text-[10px] font-bold flex items-center justify-center gap-1 cursor-pointer">
                                 <span>📅</span>
-                                <span>Tanggal '03</span>
+                                <span>Tgl '03</span>
                             </button>
-                            <button id="soundToggleBtn" type="button" class="hw-btn active-toggle py-2 px-2.5 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1.5 cursor-pointer">
+                            <button id="soundToggleBtn" type="button" class="hw-btn active-toggle py-2 px-2 rounded-xl text-[10px] font-bold flex items-center justify-center gap-1 cursor-pointer">
                                 <span>🔊</span>
-                                <span>Suara Klik</span>
+                                <span>Klik</span>
+                            </button>
+                            <button id="micToggleBtn" type="button" class="hw-btn py-2 px-2 rounded-xl text-[10px] font-bold flex items-center justify-center gap-1 cursor-pointer" title="Rekam audio mikrofon saat mode VIDEO">
+                                <span>🎤</span>
+                                <span>Mikrofon</span>
                             </button>
                         </div>
                     </div>
@@ -473,7 +503,8 @@
 
             <div class="w-full bg-black rounded-xl overflow-hidden border border-white/10 flex flex-col items-center justify-center p-2 gap-1.5">
                 <img id="modalPreviewImage" alt="Hasil Foto 0.2 MP" class="max-h-[54vh] w-auto object-contain pixelated-view rounded select-auto">
-                <span class="text-[11px] text-zinc-400 text-center">Tips HP: Jika unduhan otomatis dibatasi browser aplikasi, ketuk <strong>Simpan / Bagikan (HP)</strong> atau tekan &amp; tahan gambar di atas.</span>
+                <video id="modalPreviewVideo" controls playsinline class="hidden max-h-[54vh] w-auto object-contain pixelated-view rounded bg-black"></video>
+                <span class="text-[11px] text-zinc-400 text-center">Tips HP: Jika unduhan otomatis dibatasi browser aplikasi, ketuk <strong>Simpan / Bagikan (HP)</strong> atau tekan &amp; tahan media di atas.</span>
             </div>
 
             <div id="modalFeedbackBanner" class="hidden px-3 py-2 rounded-xl bg-emerald-500/15 border border-emerald-400/35 text-emerald-200 text-xs font-medium text-center"></div>
@@ -493,7 +524,7 @@
                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                         </svg>
-                        <span>Unduh JPG (0.2 MP)</span>
+                        <span id="modalDownloadLabel">Unduh JPG (0.2 MP)</span>
                     </button>
                     <button id="modalCloseSecondaryBtn" type="button" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-zinc-200 text-xs font-bold cursor-pointer">
                         Tutup
@@ -512,6 +543,11 @@
             // 1. STATE APLIKASI KAMERA
             // -----------------------------------------------------------------
             const state = {
+                captureMode: 'photo', // 'photo' | 'video'
+                videoFps: 15,
+                micEnabled: false,
+                isRecording: false,
+                recordingSeconds: 0,
                 baseWidth: 512,
                 baseHeight: 384,
                 orientation: 'landscape', // 'landscape' | 'portrait'
@@ -519,7 +555,7 @@
                 height: 384,
                 colorMode: 'normal',
                 jpegQuality: 0.45,
-                showTimestamp: true,
+                showTimestamp: false,
                 digitalZoom: 1.0,
                 flashEnabled: true,
                 soundEnabled: true,
@@ -555,6 +591,15 @@
             const orientLandscapeBtn = document.getElementById('orientLandscapeBtn');
             const orientPortraitBtn = document.getElementById('orientPortraitBtn');
 
+            const osdModeBadge = document.getElementById('osdModeBadge');
+            const osdRecIndicator = document.getElementById('osdRecIndicator');
+            const osdRecTimer = document.getElementById('osdRecTimer');
+            const shutterInnerCore = document.getElementById('shutterInnerCore');
+            const shutterActionLabel = document.getElementById('shutterActionLabel');
+            const modePhotoBtn = document.getElementById('modePhotoBtn');
+            const modeVideoBtn = document.getElementById('modeVideoBtn');
+            const videoFpsSelect = document.getElementById('videoFpsSelect');
+            const micToggleBtn = document.getElementById('micToggleBtn');
             const cameraNoticeOverlay = document.getElementById('cameraNoticeOverlay');
             const cameraNoticeTitle = document.getElementById('cameraNoticeTitle');
             const cameraNoticeText = document.getElementById('cameraNoticeText');
@@ -960,7 +1005,7 @@
             // -----------------------------------------------------------------
             function startViewfinderLoop() {
                 function loop() {
-                    renderSensorFrame(false);
+                    renderSensorFrame(state.isRecording);
 
                     if (lcdCanvas.width !== state.width || lcdCanvas.height !== state.height) {
                         lcdCanvas.width = state.width;
@@ -1014,6 +1059,211 @@
                 openPhotoModal(photoRecord.id);
             }
 
+
+            // -----------------------------------------------------------------
+            // 6B. ENGINE PEREKAMAN VIDEO 0.2 MP (MEDIASOURCE / CAPTURE STREAM)
+            // -----------------------------------------------------------------
+            let mediaRecorder = null;
+            let recordedChunks = [];
+            let recordingInterval = null;
+            let micStream = null;
+            let videoExt = 'webm';
+            let videoMime = 'video/webm';
+
+            function formatRecDuration(totalSec) {
+                const mins = String(Math.floor(totalSec / 60)).padStart(2, '0');
+                const secs = String(totalSec % 60).padStart(2, '0');
+                return `REC ${mins}:${secs}`;
+            }
+
+            function pickSupportedVideoMime() {
+                const candidates = [
+                    { mime: 'video/mp4;codecs=avc1,mp4a.40.2', ext: 'mp4' },
+                    { mime: 'video/mp4', ext: 'mp4' },
+                    { mime: 'video/webm;codecs=vp9,opus', ext: 'webm' },
+                    { mime: 'video/webm;codecs=vp8,opus', ext: 'webm' },
+                    { mime: 'video/webm;codecs=vp8', ext: 'webm' },
+                    { mime: 'video/webm', ext: 'webm' }
+                ];
+                if (typeof MediaRecorder === 'undefined') return null;
+                for (const item of candidates) {
+                    if (typeof MediaRecorder.isTypeSupported === 'function' && MediaRecorder.isTypeSupported(item.mime)) {
+                        return item;
+                    }
+                }
+                return { mime: '', ext: 'webm' };
+            }
+
+            async function startVideoRecording() {
+                if (state.isRecording) return;
+                const chosen = pickSupportedVideoMime();
+                if (!chosen) {
+                    lcdStatusFooter.textContent = 'PERANGKAT TIDAK MENDUKUNG PEREKAMAN VIDEO';
+                    playUiBeep(650);
+                    return;
+                }
+
+                playShutterSound();
+                if (state.flashEnabled) {
+                    triggerFlashEffect();
+                }
+
+                // Pastikan kanvas sensor memiliki dimensi terbaru
+                renderSensorFrame(true);
+                const canvasStream = sensorCanvas.captureStream(state.videoFps);
+                const tracks = [...canvasStream.getVideoTracks()];
+
+                if (state.micEnabled && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+                    try {
+                        micStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+                        micStream.getAudioTracks().forEach(t => tracks.push(t));
+                    } catch (_) {
+                        micStream = null;
+                    }
+                }
+
+                const combinedStream = new MediaStream(tracks);
+                recordedChunks = [];
+                videoMime = chosen.mime;
+                videoExt = chosen.ext;
+
+                try {
+                    mediaRecorder = chosen.mime
+                        ? new MediaRecorder(combinedStream, { mimeType: chosen.mime, videoBitsPerSecond: 650000 })
+                        : new MediaRecorder(combinedStream, { videoBitsPerSecond: 650000 });
+                } catch (_) {
+                    mediaRecorder = new MediaRecorder(combinedStream);
+                }
+
+                mediaRecorder.ondataavailable = (ev) => {
+                    if (ev.data && ev.data.size > 0) {
+                        recordedChunks.push(ev.data);
+                    }
+                };
+
+                mediaRecorder.onstop = () => {
+                    clearInterval(recordingInterval);
+                    recordingInterval = null;
+                    state.isRecording = false;
+                    osdRecIndicator.classList.add('hidden');
+                    osdRecIndicator.classList.remove('flex');
+                    updateCaptureModeUi();
+
+                    if (micStream) {
+                        try { micStream.getTracks().forEach(t => t.stop()); } catch (_) {}
+                        micStream = null;
+                    }
+
+                    const finalMime = (mediaRecorder && mediaRecorder.mimeType) || videoMime || 'video/webm';
+                    const blob = new Blob(recordedChunks, { type: finalMime });
+                    if (blob.size === 0) {
+                        lcdStatusFooter.textContent = 'REKAMAN KOSONG • COBA LAGI';
+                        return;
+                    }
+
+                    const dataUrl = URL.createObjectURL(blob);
+                    const sizeKb = Math.max(1, (blob.size / 1024).toFixed(1));
+                    const mpValue = ((state.width * state.height) / 1_000_000).toFixed(2);
+                    const durText = formatRecDuration(state.recordingSeconds).replace('REC ', '');
+
+                    const clipRecord = {
+                        id: 'vid_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+                        mediaType: 'video',
+                        blob,
+                        dataUrl,
+                        ext: finalMime.includes('mp4') ? 'mp4' : videoExt,
+                        mimeType: finalMime,
+                        duration: durText,
+                        fps: state.videoFps,
+                        width: state.width,
+                        height: state.height,
+                        orientation: state.orientation,
+                        mp: mpValue,
+                        sizeKb,
+                        colorMode: state.colorMode,
+                        timestamp: getRetroTimestampString()
+                    };
+
+                    state.photos.unshift(clipRecord);
+                    updateMemoryHud();
+                    renderGalleryStrip();
+                    openPhotoModal(clipRecord.id);
+                    lcdStatusFooter.textContent = `VIDEO 0.2MP TERSIMPAN (${durText})`;
+                };
+
+                state.isRecording = true;
+                state.recordingSeconds = 0;
+                osdRecTimer.textContent = formatRecDuration(0);
+                osdRecIndicator.classList.remove('hidden');
+                osdRecIndicator.classList.add('flex');
+                updateCaptureModeUi();
+                lcdStatusFooter.textContent = `MEREKAM VIDEO 0.2MP @ ${state.videoFps}FPS...`;
+
+                mediaRecorder.start(250);
+                recordingInterval = setInterval(() => {
+                    state.recordingSeconds += 1;
+                    osdRecTimer.textContent = formatRecDuration(state.recordingSeconds);
+                }, 1000);
+            }
+
+            function stopVideoRecording() {
+                if (!state.isRecording || !mediaRecorder) return;
+                playUiBeep(900);
+                try {
+                    if (mediaRecorder.state !== 'inactive') {
+                        mediaRecorder.stop();
+                    }
+                } catch (_) {
+                    state.isRecording = false;
+                    clearInterval(recordingInterval);
+                    osdRecIndicator.classList.add('hidden');
+                    osdRecIndicator.classList.remove('flex');
+                    updateCaptureModeUi();
+                }
+            }
+
+            function handleShutterPress() {
+                if (state.captureMode === 'video') {
+                    if (state.isRecording) {
+                        stopVideoRecording();
+                    } else {
+                        startVideoRecording();
+                    }
+                } else {
+                    capturePhoto();
+                }
+            }
+
+            function updateCaptureModeUi() {
+                const isVideo = state.captureMode === 'video';
+                modePhotoBtn.className = !isVideo
+                    ? 'px-2.5 py-1 rounded-[10px] text-[11px] font-extrabold bg-orange-500 text-white cursor-pointer transition'
+                    : 'px-2.5 py-1 rounded-[10px] text-[11px] font-extrabold text-zinc-300 hover:text-white cursor-pointer transition';
+                modeVideoBtn.className = isVideo
+                    ? 'px-2.5 py-1 rounded-[10px] text-[11px] font-extrabold bg-red-600 text-white cursor-pointer transition'
+                    : 'px-2.5 py-1 rounded-[10px] text-[11px] font-extrabold text-zinc-300 hover:text-white cursor-pointer transition';
+
+                if (isVideo) {
+                    osdModeBadge.textContent = `VID ${state.videoFps}FPS`;
+                    osdModeBadge.className = 'px-1.5 py-0.2 bg-red-500/25 border border-red-400/60 text-red-300 rounded text-sm';
+                    if (state.isRecording) {
+                        shutterInnerCore.className = 'w-6 h-6 rounded-[4px] bg-red-600 transition-all';
+                        shutterActionLabel.textContent = 'STOP';
+                        shutterActionLabel.className = 'text-[10px] font-extrabold tracking-wider text-red-400 uppercase';
+                    } else {
+                        shutterInnerCore.className = 'w-9 h-9 rounded-full bg-red-600 border border-red-300/70 transition-all';
+                        shutterActionLabel.textContent = 'REKAM';
+                        shutterActionLabel.className = 'text-[10px] font-extrabold tracking-wider text-red-300 uppercase';
+                    }
+                } else {
+                    osdModeBadge.textContent = 'AUTO';
+                    osdModeBadge.className = 'px-1.5 py-0.2 bg-emerald-500/25 border border-emerald-400/60 text-emerald-300 rounded text-sm';
+                    shutterInnerCore.className = 'w-11 h-11 rounded-full border border-zinc-400/70 transition-all';
+                    shutterActionLabel.textContent = 'JEPRET';
+                    shutterActionLabel.className = 'text-[10px] font-bold tracking-wider text-zinc-400 uppercase';
+                }
+            }
+
             // -----------------------------------------------------------------
             // 7. GALERI MEMORI & HUD UPDATE
             // -----------------------------------------------------------------
@@ -1025,7 +1275,9 @@
             function updateMemoryHud() {
                 const remaining = Math.max(0, state.maxMemory - state.photos.length);
                 osdMemoryCounter.textContent = `${String(remaining).padStart(2, '0')} SISA`;
-                galleryCountBadge.textContent = `${state.photos.length} Foto`;
+                const vidCount = state.photos.filter(p => p.mediaType === 'video').length;
+                const imgCount = state.photos.length - vidCount;
+                galleryCountBadge.textContent = vidCount > 0 ? `${imgCount} Foto • ${vidCount} Video` : `${imgCount} Foto`;
                 clearGalleryBtn.classList.toggle('hidden', state.photos.length === 0);
 
                 const estKb = Math.round((state.width * state.height * 0.14) * (0.4 + state.jpegQuality));
@@ -1045,9 +1297,15 @@
                     card.className = 'shrink-0 w-44 rounded-xl bg-zinc-950 border border-white/15 p-2 flex flex-col gap-1.5 hover:border-orange-500/70 transition cursor-pointer group';
                     const orientTag = photo.orientation === 'portrait' ? 'POTRET' : 'LANSKAP';
 
+                    const isVid = photo.mediaType === 'video';
+                    const mediaTag = isVid
+                        ? `<video src="${photo.dataUrl}" muted playsinline class="w-full h-full object-contain pixelated-view group-hover:scale-105 transition-transform duration-150"></video>
+                           <span class="absolute top-1 right-1 px-1.5 py-0.5 rounded bg-red-600/90 text-[9px] font-mono text-white font-bold">▶ ${photo.duration || 'VID'}</span>`
+                        : `<img src="${photo.dataUrl}" alt="Foto 0.2 MP #${state.photos.length - index}" class="w-full h-full object-contain pixelated-view group-hover:scale-105 transition-transform duration-150">`;
+
                     card.innerHTML = `
                         <div class="relative w-full aspect-[4/3] bg-black rounded-lg overflow-hidden border border-white/10">
-                            <img src="${photo.dataUrl}" alt="Foto 0.2 MP #${state.photos.length - index}" class="w-full h-full object-contain pixelated-view group-hover:scale-105 transition-transform duration-150">
+                            ${mediaTag}
                             <span class="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-black/75 text-[10px] font-mono text-amber-300 font-bold">
                                 ${photo.width}×${photo.height}
                             </span>
@@ -1057,7 +1315,7 @@
                         </div>
                         <div class="flex items-center justify-between text-[11px] font-mono px-0.5">
                             <span class="text-zinc-300 font-bold">${photo.sizeKb} KB</span>
-                            <span class="text-orange-400">${photo.mp} MP</span>
+                            <span class="${isVid ? 'text-red-400' : 'text-orange-400'}">${isVid ? (photo.fps || 15) + ' FPS' : photo.mp + ' MP'}</span>
                         </div>
                     `;
 
@@ -1071,6 +1329,8 @@
             // -----------------------------------------------------------------
             const photoPreviewModal = document.getElementById('photoPreviewModal');
             const modalPreviewImage = document.getElementById('modalPreviewImage');
+            const modalPreviewVideo = document.getElementById('modalPreviewVideo');
+            const modalDownloadLabel = document.getElementById('modalDownloadLabel');
             const modalPhotoSpecs = document.getElementById('modalPhotoSpecs');
             const modalFeedbackBanner = document.getElementById('modalFeedbackBanner');
             const modalShareSaveBtn = document.getElementById('modalShareSaveBtn');
@@ -1094,17 +1354,20 @@
             }
 
             async function shareOrSavePhotoFile(photo) {
-                const filename = `DIGICAM_02MP_${photo.width}x${photo.height}_${Date.now()}.jpg`;
+                const isVid = photo.mediaType === 'video';
+                const ext = isVid ? (photo.ext || 'webm') : 'jpg';
+                const mime = isVid ? (photo.mimeType || 'video/webm') : 'image/jpeg';
+                const filename = `DIGICAM_02MP_${isVid ? 'VID_' : ''}${photo.width}x${photo.height}_${Date.now()}.${ext}`;
                 try {
-                    const blob = dataUrlToBlob(photo.dataUrl);
-                    const file = new File([blob], filename, { type: 'image/jpeg' });
+                    const blob = photo.blob || dataUrlToBlob(photo.dataUrl);
+                    const file = new File([blob], filename, { type: mime });
                     if (navigator.canShare && navigator.canShare({ files: [file] })) {
                         await navigator.share({
                             files: [file],
-                            title: 'Foto Kamera Retro 0.2 MP',
-                            text: `Jepretan 0.2 MP (${photo.width}x${photo.height})`
+                            title: isVid ? 'Video Kamera Retro 0.2 MP' : 'Foto Kamera Retro 0.2 MP',
+                            text: `${isVid ? 'Video' : 'Jepretan'} 0.2 MP (${photo.width}x${photo.height})`
                         });
-                        showModalFeedback('Menu simpan/bagikan dibuka. Pilih "Simpan Gambar" atau galeri.');
+                        showModalFeedback('Menu simpan/bagikan dibuka. Pilih "Simpan" atau galeri.');
                         return true;
                     }
                 } catch (err) {
@@ -1114,23 +1377,9 @@
             }
 
             async function triggerRobustDownload(photo) {
-                const filename = `DIGICAM_02MP_${photo.width}x${photo.height}_${Date.now()}.jpg`;
-
-                // Native Android app (Capacitor): save to cache, then open the share sheet
-                if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) {
-                    try {
-                        const { Filesystem, Share } = window.Capacitor.Plugins;
-                        const saved = await Filesystem.writeFile({
-                            path: filename,
-                            data: photo.dataUrl.split(',')[1],
-                            directory: 'CACHE'
-                        });
-                        await Share.share({ title: 'Foto Kamera Retro 0.2 MP', files: [saved.uri] });
-                        return;
-                    } catch (e) {
-                        if (e && /cancel/i.test(String(e.message || e))) return;
-                    }
-                }
+                const isVid = photo.mediaType === 'video';
+                const ext = isVid ? (photo.ext || 'webm').toUpperCase() : 'JPG';
+                const filename = `DIGICAM_02MP_${isVid ? 'VID_' : ''}${photo.width}x${photo.height}_${Date.now()}.${ext.toLowerCase()}`;
                 const isMobileOrWebView = /Android|iPhone|iPad|iPod|wv/i.test(navigator.userAgent);
 
                 if (isMobileOrWebView) {
@@ -1139,8 +1388,10 @@
                 }
 
                 try {
-                    const blob = dataUrlToBlob(photo.dataUrl);
-                    const blobUrl = URL.createObjectURL(blob);
+                    const blob = photo.blob || dataUrlToBlob(photo.dataUrl);
+                    const blobUrl = (isVid && photo.dataUrl && photo.dataUrl.startsWith('blob:'))
+                        ? photo.dataUrl
+                        : URL.createObjectURL(blob);
                     const link = document.createElement('a');
                     link.href = blobUrl;
                     link.download = filename;
@@ -1148,10 +1399,12 @@
                     document.body.appendChild(link);
                     link.click();
                     document.body.removeChild(link);
-                    setTimeout(() => URL.revokeObjectURL(blobUrl), 4000);
-                    showModalFeedback('Perintah unduh dikirim! Jika tidak muncul di HP, tekan & tahan foto di atas lalu pilih "Simpan Gambar".');
+                    if (!blobUrl.startsWith('blob:') || !isVid) {
+                        setTimeout(() => URL.revokeObjectURL(blobUrl), 4000);
+                    }
+                    showModalFeedback(`Perintah unduh ${ext} dikirim! Jika tidak muncul di HP, gunakan "Simpan / Bagikan (HP)".`);
                 } catch (_) {
-                    showModalFeedback('Browser membatasi unduhan otomatis. Tekan & tahan gambar di atas untuk menyimpannya.');
+                    showModalFeedback('Browser membatasi unduhan otomatis. Gunakan "Simpan / Bagikan (HP)" untuk menyimpannya.');
                 }
             }
 
@@ -1160,10 +1413,27 @@
                 if (!photo) return;
 
                 state.activeModalPhotoId = photo.id;
-                modalPreviewImage.src = photo.dataUrl;
                 modalFeedbackBanner.classList.add('hidden');
                 const orientText = photo.orientation === 'portrait' ? 'Potret' : 'Lanskap';
-                modalPhotoSpecs.textContent = `${orientText} • ${photo.width} × ${photo.height} px • ${photo.mp} MP • ${photo.sizeKb} KB (JPEG)`;
+                const isVid = photo.mediaType === 'video';
+
+                if (isVid) {
+                    modalPreviewImage.classList.add('hidden');
+                    modalPreviewVideo.classList.remove('hidden');
+                    modalPreviewVideo.src = photo.dataUrl;
+                    modalPreviewVideo.play().catch(() => {});
+                    const extLabel = (photo.ext || 'webm').toUpperCase();
+                    modalDownloadLabel.textContent = `Unduh ${extLabel} (0.2 MP)`;
+                    modalPhotoSpecs.textContent = `VIDEO • ${orientText} • ${photo.width} × ${photo.height} px • ${photo.fps || 15} FPS • ${photo.duration || '00:00'} • ${photo.sizeKb} KB`;
+                } else {
+                    modalPreviewVideo.pause();
+                    modalPreviewVideo.classList.add('hidden');
+                    modalPreviewVideo.removeAttribute('src');
+                    modalPreviewImage.classList.remove('hidden');
+                    modalPreviewImage.src = photo.dataUrl;
+                    modalDownloadLabel.textContent = 'Unduh JPG (0.2 MP)';
+                    modalPhotoSpecs.textContent = `${orientText} • ${photo.width} × ${photo.height} px • ${photo.mp} MP • ${photo.sizeKb} KB (JPEG)`;
+                }
 
                 photoPreviewModal.classList.remove('hidden');
                 photoPreviewModal.classList.add('flex');
@@ -1171,6 +1441,7 @@
             }
 
             function closePhotoModal() {
+                modalPreviewVideo.pause();
                 photoPreviewModal.classList.add('hidden');
                 photoPreviewModal.classList.remove('flex');
                 state.activeModalPhotoId = null;
@@ -1259,12 +1530,37 @@
                 playUiBeep(1350);
             });
 
-            document.getElementById('shutterBtn').addEventListener('click', capturePhoto);
+            document.getElementById('shutterBtn').addEventListener('click', handleShutterPress);
+
+            modePhotoBtn.addEventListener('click', () => {
+                if (state.isRecording) stopVideoRecording();
+                state.captureMode = 'photo';
+                updateCaptureModeUi();
+                playUiBeep(1200);
+            });
+
+            modeVideoBtn.addEventListener('click', () => {
+                state.captureMode = 'video';
+                updateCaptureModeUi();
+                playUiBeep(1350);
+            });
+
+            videoFpsSelect.addEventListener('change', (e) => {
+                state.videoFps = parseInt(e.target.value, 10) || 15;
+                updateCaptureModeUi();
+                playUiBeep(1250);
+            });
+
+            micToggleBtn.addEventListener('click', () => {
+                state.micEnabled = !state.micEnabled;
+                micToggleBtn.classList.toggle('active-toggle', state.micEnabled);
+                playUiBeep(state.micEnabled ? 1400 : 900);
+            });
 
             document.addEventListener('keydown', (e) => {
                 if (e.code === 'Space' && document.activeElement.tagName !== 'SELECT' && document.activeElement.tagName !== 'INPUT') {
                     e.preventDefault();
-                    capturePhoto();
+                    handleShutterPress();
                 } else if (e.key === 'Escape') {
                     closePhotoModal();
                 }
@@ -1397,6 +1693,7 @@
             // 10. INISIALISASI AWAL
             // -----------------------------------------------------------------
             applyOrientationAndResolution();
+            updateCaptureModeUi();
             osdTimestampPreview.textContent = getRetroTimestampString();
             updateMemoryHud();
             startViewfinderLoop();
