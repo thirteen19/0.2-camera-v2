@@ -1,0 +1,1407 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kamera Retro 0.2 MP — Digicam 2003 Simulator</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts untuk Tampilan LCD & Tipografi Kamera Saku -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Orbitron:wght@600;700;800&family=VT323&display=swap" rel="stylesheet">
+
+    <style>
+        /* ===================================================================== */
+        /* GAYA BODI KAMERA DIGITAL SAKU ERA 2003 & LAYAR LCD PIXELATED          */
+        /* ===================================================================== */
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: radial-gradient(circle at 20% 15%, #1e2430 0%, #0d1016 55%, #07080b 100%);
+            color: #e4e4e7;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Tekstur Bodi Kamera Metalik Silver-Titanium */
+        .digicam-body {
+            background: linear-gradient(155deg, #d7dce4 0%, #b5bcc8 38%, #8f98a6 75%, #757e8c 100%);
+            box-shadow:
+                0 28px 65px -12px rgba(0, 0, 0, 0.78),
+                inset 0 2px 3px rgba(255, 255, 255, 0.85),
+                inset 0 -3px 6px rgba(30, 35, 45, 0.55);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        /* Panel Grip Karet Hitam di Sisi Kanan Bodi Kamera */
+        .digicam-grip {
+            background:
+                radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+                linear-gradient(180deg, #27292e 0%, #16181c 100%);
+            background-size: 6px 6px, 100% 100%;
+            box-shadow:
+                inset 2px 0 4px rgba(0, 0, 0, 0.65),
+                inset -1px 0 1px rgba(255, 255, 255, 0.14);
+        }
+
+        /* Bingkai Bezel Layar LCD Hitam Glossy */
+        .lcd-bezel {
+            background: linear-gradient(165deg, #1b1d22 0%, #0c0d10 100%);
+            box-shadow:
+                inset 0 2px 6px rgba(0, 0, 0, 0.9),
+                0 1px 0 rgba(255, 255, 255, 0.45);
+        }
+
+        /* Rendering Piksel Tajam (Nearest-Neighbor) khas Sensor 0.2 MP */
+        .pixelated-view {
+            image-rendering: -moz-crisp-edges;
+            image-rendering: -webkit-crisp-edges;
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
+        }
+
+        /* Efek Garis Scanline Halus Layar LCD Jadul */
+        .lcd-scanlines {
+            background: repeating-linear-gradient(
+                to bottom,
+                rgba(255, 255, 255, 0.03) 0px,
+                rgba(255, 255, 255, 0.03) 1px,
+                transparent 1px,
+                transparent 3px
+            );
+        }
+
+        .lcd-font {
+            font-family: 'VT323', monospace;
+            letter-spacing: 0.04em;
+        }
+
+        .brand-font {
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        /* Tombol Shutter Chrome Fisik */
+        .shutter-btn {
+            background: radial-gradient(circle at 35% 30%, #ffffff 0%, #d4d8e0 55%, #8b929e 100%);
+            box-shadow:
+                0 6px 14px rgba(0, 0, 0, 0.48),
+                inset 0 2px 3px #ffffff,
+                inset 0 -2px 4px rgba(0, 0, 0, 0.35);
+            transition: transform 0.1s ease, box-shadow 0.1s ease;
+        }
+
+        .shutter-btn:active {
+            transform: scale(0.93) translateY(2px);
+            box-shadow:
+                0 2px 6px rgba(0, 0, 0, 0.55),
+                inset 0 1px 2px #ffffff;
+        }
+
+        /* Tombol D-Pad / Kontrol Fisik Kamera */
+        .hw-btn {
+            background: linear-gradient(180deg, #f1f3f6 0%, #c4cbd6 100%);
+            color: #1f242d;
+            border: 1px solid rgba(40, 46, 56, 0.35);
+            box-shadow:
+                0 2px 4px rgba(0, 0, 0, 0.28),
+                inset 0 1px 0 rgba(255, 255, 255, 0.9);
+            transition: all 0.12s ease;
+        }
+
+        .hw-btn:hover {
+            filter: brightness(1.04);
+        }
+
+        .hw-btn:active {
+            transform: translateY(1px);
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35);
+        }
+
+        .hw-btn.active-toggle {
+            background: linear-gradient(180deg, #ff7a1a 0%, #e04e00 100%);
+            color: #ffffff;
+            border-color: #9a3412;
+            box-shadow:
+                0 0 10px rgba(255, 107, 0, 0.45),
+                inset 0 1px 0 rgba(255, 255, 255, 0.45);
+        }
+
+        /* Animasi Kilatan Flash Putih */
+        @keyframes cameraFlashAnim {
+            0% { opacity: 0.96; }
+            100% { opacity: 0; }
+        }
+
+        .flash-trigger {
+            animation: cameraFlashAnim 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        input[type="range"] {
+            accent-color: #f97316;
+            cursor: pointer;
+        }
+
+        ::-webkit-scrollbar {
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.25);
+            border-radius: 999px;
+        }
+
+        /* Kotak Viewfinder Dinamis (Lanskap vs Potret) */
+        #viewfinderFrame {
+            transition: aspect-ratio 0.22s ease, max-width 0.22s ease;
+        }
+
+        #viewfinderFrame.is-portrait-frame {
+            max-width: 360px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+    </style>
+</head>
+<body class="py-4 px-3 sm:px-6 flex flex-col items-center justify-center">
+
+    <!-- Overlay Kilatan Flash Layar Penuh -->
+    <div id="flashOverlay" class="fixed inset-0 bg-white pointer-events-none opacity-0 z-50"></div>
+
+    <!-- Container Utama -->
+    <main class="w-full max-w-5xl space-y-5">
+
+        <!-- ================================================================= -->
+        <!-- BODI UTAMA KAMERA DIGITAL 0.2 MP                                   -->
+        <!-- ================================================================= -->
+        <section class="digicam-body rounded-[28px] p-3.5 sm:p-5 text-zinc-900 relative overflow-hidden">
+
+            <!-- Strip Atas: Merek, Indikator LED & Spesifikasi Lensa -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 px-1 border-b border-black/15">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-7 h-7 rounded-lg bg-zinc-900 text-orange-400 flex items-center justify-center font-black text-xs shadow-inner border border-white/20">
+                        0.2
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h1 class="brand-font font-extrabold text-sm sm:text-base tracking-wider text-zinc-900">CYBER-SHOT 0.2MP</h1>
+                            <span class="px-2 py-0.5 rounded-full bg-zinc-900/85 text-amber-300 font-mono text-[10px] font-bold">CCD SENSOR</span>
+                        </div>
+                        <p class="text-[11px] font-semibold text-zinc-700">Lensa Tetap f/2.8 • Resolusi Asli ~200.000 Piksel</p>
+                    </div>
+                </div>
+
+                <!-- Status LED & Tombol Sumber Input -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <button id="topActivateCamBtn" type="button" class="hw-btn active-toggle px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer flex items-center gap-1.5" title="Paksa memicu permintaan izin kamera">
+                        <span id="powerLed" class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
+                        <span id="sourceModeBadge">IZINKAN KAMERA</span>
+                    </button>
+
+                    <!-- Pintasan Kamera Bawaan HP (Bypass jika WebView memblokir getUserMedia) -->
+                    <label for="nativeCameraCaptureInput" class="hw-btn px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer flex items-center gap-1.5" title="Buka aplikasi kamera HP secara langsung lalu ubah hasilnya jadi 0.2 MP">
+                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                        </svg>
+                        <span>Kamera HP</span>
+                    </label>
+                    <input id="nativeCameraCaptureInput" type="file" accept="image/*" capture="environment" class="hidden">
+
+                    <!-- Tombol Upload Foto dari Galeri -->
+                    <label for="uploadPhotoInput" class="hw-btn px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer flex items-center gap-1.5" title="Unggah foto dari galeri untuk diubah menjadi 0.2 MP">
+                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                        </svg>
+                        <span>Galeri</span>
+                    </label>
+                    <input id="uploadPhotoInput" type="file" accept="image/*" class="hidden">
+                </div>
+            </div>
+
+            <!-- Bagian Tengah: Layar LCD Viewfinder (Kiri) + Grip & Shutter (Kanan) -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 pt-3.5 items-stretch">
+
+                <!-- KOLOM KIRI (8/12): LAYAR LCD VIEWFINDER 0.2 MP -->
+                <div class="lg:col-span-8 flex flex-col justify-between">
+                    <div class="lcd-bezel rounded-2xl p-2.5 sm:p-3 flex flex-col gap-2">
+
+                        <!-- Kotak Layar LCD -->
+                        <div id="viewfinderFrame" class="relative w-full aspect-[4/3] bg-black rounded-xl overflow-hidden flex items-center justify-center border border-white/10">
+                            <!-- Video & Image Sumber Tersembunyi (atribut wajib agar autoplay & inline jalan di mobile) -->
+                            <video id="webcamVideo" autoplay playsinline webkit-playsinline muted class="hidden"></video>
+                            <img id="uploadedImgSource" alt="Sumber Foto" class="hidden">
+
+                            <!-- Kanvas Utama 0.2 MP (Render Real-Time Pixelated) -->
+                            <canvas id="lcdCanvas" class="w-full h-full object-contain pixelated-view"></canvas>
+
+                            <!-- Lapisan Garis Scanline LCD -->
+                            <div class="lcd-scanlines absolute inset-0 pointer-events-none"></div>
+
+                            <!-- OSD (On-Screen Display) Khas Kamera Digital 2003 -->
+                            <div class="absolute inset-0 p-2.5 sm:p-3 flex flex-col justify-between pointer-events-none lcd-font text-base sm:text-lg select-none">
+                                <!-- OSD Baris Atas -->
+                                <div class="flex items-center justify-between gap-2 drop-shadow-[0_1px_2px_rgba(0,0,0,0.95)]">
+                                    <div class="flex items-center gap-2">
+                                        <span class="px-1.5 py-0.2 bg-emerald-500/25 border border-emerald-400/60 text-emerald-300 rounded text-sm">AUTO</span>
+                                        <span id="osdResLabel" class="text-white">512x384 (0.20MP)</span>
+                                        <span id="osdOrientBadge" class="px-1.5 py-0.2 bg-sky-500/25 border border-sky-400/60 text-sky-300 rounded text-xs">LANSKAP</span>
+                                    </div>
+                                    <div class="flex items-center gap-2.5">
+                                        <span id="osdFlashBadge" class="text-amber-300">⚡AUTO</span>
+                                        <span id="osdMemoryCounter" class="text-cyan-300 font-bold">99 SISA</span>
+                                        <div class="flex items-center gap-0.5 border border-emerald-400 px-1 py-0.5 rounded-sm">
+                                            <span class="w-1.5 h-2.5 bg-emerald-400"></span>
+                                            <span class="w-1.5 h-2.5 bg-emerald-400"></span>
+                                            <span class="w-1.5 h-2.5 bg-emerald-400"></span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Crosshair Fokus Tengah LCD -->
+                                <div class="self-center flex items-center justify-center opacity-55">
+                                    <div class="w-12 h-9 border border-white/70 relative">
+                                        <span class="absolute -top-1 -left-1 w-2 h-2 border-t-2 border-l-2 border-emerald-400"></span>
+                                        <span class="absolute -top-1 -right-1 w-2 h-2 border-t-2 border-r-2 border-emerald-400"></span>
+                                        <span class="absolute -bottom-1 -left-1 w-2 h-2 border-b-2 border-l-2 border-emerald-400"></span>
+                                        <span class="absolute -bottom-1 -right-1 w-2 h-2 border-b-2 border-r-2 border-emerald-400"></span>
+                                    </div>
+                                </div>
+
+                                <!-- OSD Baris Bawah -->
+                                <div class="flex items-end justify-between gap-2 drop-shadow-[0_1px_2px_rgba(0,0,0,0.95)]">
+                                    <div class="flex items-center gap-2 text-sm sm:text-base">
+                                        <span id="osdColorBadge" class="text-amber-200">CCD NORMAL</span>
+                                        <span id="osdZoomBadge" class="text-sky-300">1.0x</span>
+                                        <span id="osdQualityBadge" class="text-zinc-300">JPG 45%</span>
+                                    </div>
+                                    <div id="osdTimestampPreview" class="text-orange-500 font-bold tracking-widest text-base sm:text-xl drop-shadow-[0_1px_1px_rgba(0,0,0,1)]">
+                                        '03 11 30
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Overlay Pemicu Izin Kamera / Diagnostik WebView -->
+                            <div id="cameraNoticeOverlay" class="absolute inset-0 bg-zinc-950/92 p-4 sm:p-5 flex flex-col items-center justify-center text-center gap-3 z-20">
+                                <div class="w-12 h-12 rounded-2xl bg-orange-500/20 border border-orange-400/50 text-orange-400 flex items-center justify-center shadow-lg">
+                                    <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    </svg>
+                                </div>
+
+                                <div class="space-y-1 max-w-md">
+                                    <p id="cameraNoticeTitle" class="text-xs sm:text-sm font-extrabold text-white uppercase tracking-wide">
+                                        Izin Kamera Diperlukan
+                                    </p>
+                                    <p id="cameraNoticeText" class="text-[11px] sm:text-xs text-zinc-300 leading-relaxed">
+                                        Ketuk tombol di bawah untuk memunculkan dialog izin kamera. Jika dibuka dari WebView aplikasi yang memblokir kamera live, gunakan tombol <strong>Kamera Bawaan HP</strong>.
+                                    </p>
+                                    <p id="permissionDiagTag" class="text-[10px] font-mono text-amber-400 pt-0.5">
+                                        STATUS IZIN: MENUNGGU SENTUHAN PENGGUNA
+                                    </p>
+                                </div>
+
+                                <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+                                    <button id="forceRequestCamBtn" type="button" class="px-4 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 active:scale-95 text-white text-xs font-extrabold shadow-lg cursor-pointer transition">
+                                        AKTIFKAN &amp; IZINKAN KAMERA
+                                    </button>
+                                    <label for="nativeCameraCaptureInput" class="px-3.5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-xs font-extrabold shadow-lg cursor-pointer transition">
+                                        Kamera Bawaan HP
+                                    </label>
+                                    <button id="useDemoSceneBtn" type="button" class="px-3 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-bold border border-white/15 cursor-pointer transition">
+                                        Demo Sensor
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Bar Info Bawah Bezel LCD -->
+                        <div class="flex items-center justify-between px-1 text-[11px] text-zinc-400 font-mono">
+                            <span id="lcdStatusFooter">TFT COLOR LCD 1.8" • SIAP</span>
+                            <span id="liveSizeEstimate" class="text-amber-400">EST. FILE: ~18 KB</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- KOLOM KANAN (4/12): PANEL KONTROL & GRIP SHUTTER -->
+                <div class="lg:col-span-4 digicam-grip rounded-2xl p-4 text-zinc-100 flex flex-col justify-between gap-4">
+
+                    <!-- Area Atas Grip: Tombol Shutter Utama + Switch Kamera + Flash -->
+                    <div class="flex items-center justify-between gap-3 bg-black/35 p-3 rounded-2xl border border-white/10">
+                        <!-- Tombol Ganti Kamera Depan/Belakang -->
+                        <button id="switchCameraBtn" type="button" class="hw-btn w-11 h-11 rounded-xl flex flex-col items-center justify-center gap-0.5 cursor-pointer" title="Ganti Kamera Depan / Belakang">
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                            </svg>
+                            <span class="text-[9px] font-extrabold">FLIP</span>
+                        </button>
+
+                        <!-- Tombol Shutter Besar -->
+                        <div class="flex flex-col items-center gap-1">
+                            <button id="shutterBtn" type="button" class="shutter-btn w-16 h-16 rounded-full border-4 border-zinc-700 flex items-center justify-center cursor-pointer" title="Jepret Foto 0.2 MP (Spasi)">
+                                <span class="w-11 h-11 rounded-full border border-zinc-400/70"></span>
+                            </button>
+                            <span class="text-[10px] font-bold tracking-wider text-zinc-400 uppercase">JEPRET</span>
+                        </div>
+
+                        <!-- Tombol Flash -->
+                        <button id="flashToggleBtn" type="button" class="hw-btn active-toggle w-11 h-11 rounded-xl flex flex-col items-center justify-center gap-0.5 cursor-pointer" title="Aktif/Nonaktifkan Kilatan Flash">
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                            </svg>
+                            <span id="flashBtnLabel" class="text-[9px] font-extrabold">FLASH</span>
+                        </button>
+                    </div>
+
+                    <!-- Pengaturan Sensor 0.2 MP -->
+                    <div class="space-y-3 text-xs">
+                        <!-- Sakelar Orientasi Potret / Lanskap -->
+                        <div class="space-y-1">
+                            <label class="block text-[11px] font-bold text-zinc-300 uppercase tracking-wider">Orientasi Jepretan</label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button id="orientLandscapeBtn" type="button" class="hw-btn active-toggle py-2 px-2.5 rounded-xl text-[11px] font-extrabold flex items-center justify-center gap-1.5 cursor-pointer">
+                                    <span class="inline-block w-3.5 h-2.5 border-2 border-current rounded-[2px]"></span>
+                                    <span>Lanskap</span>
+                                </button>
+                                <button id="orientPortraitBtn" type="button" class="hw-btn py-2 px-2.5 rounded-xl text-[11px] font-extrabold flex items-center justify-center gap-1.5 cursor-pointer">
+                                    <span class="inline-block w-2.5 h-3.5 border-2 border-current rounded-[2px]"></span>
+                                    <span>Potret</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Pilihan Resolusi Sensor 0.2 MP -->
+                        <div class="space-y-1">
+                            <label for="resolutionSelect" class="block text-[11px] font-bold text-zinc-300 uppercase tracking-wider">Resolusi Sensor (~0.2 MP)</label>
+                            <select id="resolutionSelect" class="w-full px-3 py-2 rounded-xl bg-zinc-900/90 border border-white/15 text-white text-xs font-semibold outline-none focus:border-orange-500">
+                                <option value="512x384" selected>512 × 384 (0.20 MP • 4:3 Klasik)</option>
+                                <option value="480x360">480 × 360 (0.17 MP • Ponsel 2003)</option>
+                                <option value="544x306">544 × 306 (0.17 MP • 16:9 Wide)</option>
+                            </select>
+                        </div>
+
+                        <!-- Pilihan Mode Warna CCD -->
+                        <div class="space-y-1">
+                            <label for="colorModeSelect" class="block text-[11px] font-bold text-zinc-300 uppercase tracking-wider">Profil Warna Sensor CCD</label>
+                            <select id="colorModeSelect" class="w-full px-3 py-2 rounded-xl bg-zinc-900/90 border border-white/15 text-white text-xs font-semibold outline-none focus:border-orange-500">
+                                <option value="normal" selected>Normal 2003 CCD</option>
+                                <option value="sepia">Sepia Vintage</option>
+                                <option value="bw">B&amp;W High Contrast</option>
+                                <option value="nokia">Cool Nokia / Sony Ericsson Tint</option>
+                                <option value="kodak">Warm Kodak Toy Cam</option>
+                            </select>
+                        </div>
+
+                        <!-- Slider Zoom Digital (1.0x - 3.0x) -->
+                        <div class="space-y-1">
+                            <div class="flex items-center justify-between">
+                                <label for="digitalZoomRange" class="text-[11px] font-bold text-zinc-300 uppercase tracking-wider">Zoom Digital Piksel</label>
+                                <span id="zoomValueText" class="font-mono font-bold text-sky-400">1.0x</span>
+                            </div>
+                            <input id="digitalZoomRange" type="range" min="1.0" max="3.0" step="0.1" value="1.0" class="w-full h-1.5 bg-zinc-700 rounded-lg">
+                        </div>
+
+                        <!-- Slider Kualitas Kompresi JPEG -->
+                        <div class="space-y-1">
+                            <div class="flex items-center justify-between">
+                                <label for="jpegQualityRange" class="text-[11px] font-bold text-zinc-300 uppercase tracking-wider">Kompresi Artefak JPEG</label>
+                                <span id="qualityValueText" class="font-mono font-bold text-amber-400">45% (Sedang)</span>
+                            </div>
+                            <input id="jpegQualityRange" type="range" min="10" max="90" step="5" value="45" class="w-full h-1.5 bg-zinc-700 rounded-lg">
+                        </div>
+
+                        <!-- Toggle Stempel Tanggal & Suara Shutter -->
+                        <div class="grid grid-cols-2 gap-2 pt-1">
+                            <button id="timestampToggleBtn" type="button" class="hw-btn active-toggle py-2 px-2.5 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1.5 cursor-pointer">
+                                <span>📅</span>
+                                <span>Tanggal '03</span>
+                            </button>
+                            <button id="soundToggleBtn" type="button" class="hw-btn active-toggle py-2 px-2.5 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1.5 cursor-pointer">
+                                <span>🔊</span>
+                                <span>Suara Klik</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- STRIP GALERI MEMORI KAMERA (0.2 MP PHOTO ROLL)                    -->
+        <!-- ================================================================= -->
+        <section class="rounded-2xl bg-zinc-900/85 border border-white/10 p-4 shadow-xl space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-orange-500"></span>
+                    <h2 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-zinc-100">Memori Internal (Galeri 0.2 MP)</h2>
+                    <span id="galleryCountBadge" class="px-2 py-0.5 rounded-full bg-white/10 text-[11px] font-mono font-bold text-amber-300">0 Foto</span>
+                </div>
+                <button id="clearGalleryBtn" type="button" class="hidden px-3 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-semibold cursor-pointer">
+                    Format Memori
+                </button>
+            </div>
+
+            <!-- Strip Thumbnail Horizontal -->
+            <div id="galleryStrip" class="flex items-stretch gap-3 overflow-x-auto pb-2 min-h-[120px]">
+                <div id="emptyGalleryPlaceholder" class="w-full py-7 flex flex-col items-center justify-center text-center border border-dashed border-white/15 rounded-xl text-zinc-400 text-xs gap-1">
+                    <p class="font-semibold text-zinc-300">Belum ada jepretan 0.2 MP di memori kamera.</p>
+                    <p>Tekan tombol <strong class="text-orange-400">JEPRET</strong> (atau tombol Spasi) untuk mengambil foto retro.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL PRATINJAU FOTO 0.2 MP & UNDUH / SIMPAN JPG                      -->
+    <!-- ===================================================================== -->
+    <div id="photoPreviewModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4" role="dialog" aria-modal="true">
+        <div class="w-full max-w-2xl rounded-2xl bg-zinc-900 border border-white/15 p-4 sm:p-5 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-white/10 pb-3">
+                <div>
+                    <h3 class="text-sm font-extrabold text-white">Inspeksi Hasil Jepretan 0.2 MP</h3>
+                    <p id="modalPhotoSpecs" class="text-xs font-mono text-amber-400 mt-0.5">512 × 384 px • 0.20 MP • 18.4 KB</p>
+                </div>
+                <button id="closeModalBtn" type="button" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-bold flex items-center justify-center cursor-pointer">✕</button>
+            </div>
+
+            <div class="w-full bg-black rounded-xl overflow-hidden border border-white/10 flex flex-col items-center justify-center p-2 gap-1.5">
+                <img id="modalPreviewImage" alt="Hasil Foto 0.2 MP" class="max-h-[54vh] w-auto object-contain pixelated-view rounded select-auto">
+                <span class="text-[11px] text-zinc-400 text-center">Tips HP: Jika unduhan otomatis dibatasi browser aplikasi, ketuk <strong>Simpan / Bagikan (HP)</strong> atau tekan &amp; tahan gambar di atas.</span>
+            </div>
+
+            <div id="modalFeedbackBanner" class="hidden px-3 py-2 rounded-xl bg-emerald-500/15 border border-emerald-400/35 text-emerald-200 text-xs font-medium text-center"></div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <button id="modalDeletePhotoBtn" type="button" class="px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-bold cursor-pointer">
+                    Hapus Foto
+                </button>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button id="modalShareSaveBtn" type="button" class="px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-lg cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+                        </svg>
+                        <span>Simpan / Bagikan (HP)</span>
+                    </button>
+                    <button id="modalDownloadBtn" type="button" class="px-4 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-lg cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                        </svg>
+                        <span>Unduh JPG (0.2 MP)</span>
+                    </button>
+                    <button id="modalCloseSecondaryBtn" type="button" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-zinc-200 text-xs font-bold cursor-pointer">
+                        Tutup
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- SCRIPT UTAMA: ENGINE SENSOR 0.2 MP, MULTI-FALLBACK KAMERA & GALERI    -->
+    <!-- ===================================================================== -->
+    <script>
+        (function () {
+            // -----------------------------------------------------------------
+            // 1. STATE APLIKASI KAMERA
+            // -----------------------------------------------------------------
+            const state = {
+                baseWidth: 512,
+                baseHeight: 384,
+                orientation: 'landscape', // 'landscape' | 'portrait'
+                width: 512,
+                height: 384,
+                colorMode: 'normal',
+                jpegQuality: 0.45,
+                showTimestamp: true,
+                digitalZoom: 1.0,
+                flashEnabled: true,
+                soundEnabled: true,
+                facingMode: 'environment', // 'user' | 'environment'
+                sourceType: 'webcam', // 'webcam' | 'image' | 'demo'
+                maxMemory: 99,
+                photos: [],
+                activeModalPhotoId: null,
+                isRequestingCamera: false
+            };
+
+            // Referensi Elemen DOM
+            const webcamVideo = document.getElementById('webcamVideo');
+            const uploadedImgSource = document.getElementById('uploadedImgSource');
+            const lcdCanvas = document.getElementById('lcdCanvas');
+            const lcdCtx = lcdCanvas.getContext('2d', { willReadFrequently: true });
+
+            const sensorCanvas = document.createElement('canvas');
+            const sensorCtx = sensorCanvas.getContext('2d', { willReadFrequently: true });
+
+            const osdResLabel = document.getElementById('osdResLabel');
+            const osdOrientBadge = document.getElementById('osdOrientBadge');
+            const osdFlashBadge = document.getElementById('osdFlashBadge');
+            const osdMemoryCounter = document.getElementById('osdMemoryCounter');
+            const osdColorBadge = document.getElementById('osdColorBadge');
+            const osdZoomBadge = document.getElementById('osdZoomBadge');
+            const osdQualityBadge = document.getElementById('osdQualityBadge');
+            const osdTimestampPreview = document.getElementById('osdTimestampPreview');
+            const liveSizeEstimate = document.getElementById('liveSizeEstimate');
+            const lcdStatusFooter = document.getElementById('lcdStatusFooter');
+            const viewfinderFrame = document.getElementById('viewfinderFrame');
+            const resolutionSelect = document.getElementById('resolutionSelect');
+            const orientLandscapeBtn = document.getElementById('orientLandscapeBtn');
+            const orientPortraitBtn = document.getElementById('orientPortraitBtn');
+
+            const cameraNoticeOverlay = document.getElementById('cameraNoticeOverlay');
+            const cameraNoticeTitle = document.getElementById('cameraNoticeTitle');
+            const cameraNoticeText = document.getElementById('cameraNoticeText');
+            const permissionDiagTag = document.getElementById('permissionDiagTag');
+            const sourceModeBadge = document.getElementById('sourceModeBadge');
+            const topActivateCamBtn = document.getElementById('topActivateCamBtn');
+            const powerLed = document.getElementById('powerLed');
+            const flashOverlay = document.getElementById('flashOverlay');
+
+            let activeStream = null;
+            let demoAnimPhase = 0;
+
+            // -----------------------------------------------------------------
+            // 2. WEB AUDIO API: EFEK SUARA SHUTTER & BEEP KAMERA RETRO
+            // -----------------------------------------------------------------
+            let audioCtx = null;
+
+            function ensureAudioCtx() {
+                if (!audioCtx) {
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContextClass) audioCtx = new AudioContextClass();
+                }
+                if (audioCtx && audioCtx.state === 'suspended') {
+                    audioCtx.resume().catch(() => {});
+                }
+            }
+
+            function playUiBeep(freq = 1200) {
+                if (!state.soundEnabled) return;
+                try {
+                    ensureAudioCtx();
+                    if (!audioCtx) return;
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'square';
+                    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                    gain.gain.setValueAtTime(0.03, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.045);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.05);
+                } catch (_) {}
+            }
+
+            function playShutterSound() {
+                if (!state.soundEnabled) return;
+                try {
+                    ensureAudioCtx();
+                    if (!audioCtx) return;
+                    const now = audioCtx.currentTime;
+
+                    const bufferSize = audioCtx.sampleRate * 0.06;
+                    const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+                    const output = noiseBuffer.getChannelData(0);
+                    for (let i = 0; i < bufferSize; i++) {
+                        output[i] = (Math.random() * 2 - 1) * Math.exp(-i / (audioCtx.sampleRate * 0.015));
+                    }
+
+                    const whiteNoise = audioCtx.createBufferSource();
+                    whiteNoise.buffer = noiseBuffer;
+                    const filter = audioCtx.createBiquadFilter();
+                    filter.type = 'bandpass';
+                    filter.frequency.value = 1800;
+
+                    const noiseGain = audioCtx.createGain();
+                    noiseGain.gain.setValueAtTime(0.24, now);
+                    noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+
+                    whiteNoise.connect(filter);
+                    filter.connect(noiseGain);
+                    noiseGain.connect(audioCtx.destination);
+                    whiteNoise.start(now);
+
+                    const osc = audioCtx.createOscillator();
+                    const beepGain = audioCtx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(980, now + 0.05);
+                    osc.frequency.setValueAtTime(1460, now + 0.09);
+                    beepGain.gain.setValueAtTime(0.05, now + 0.05);
+                    beepGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
+                    osc.connect(beepGain);
+                    beepGain.connect(audioCtx.destination);
+                    osc.start(now + 0.05);
+                    osc.stop(now + 0.17);
+                } catch (_) {}
+            }
+
+            // -----------------------------------------------------------------
+            // 3. DIAGNOSTIK IZIN & PEMANGGILAN KAMERA MULTI-FALLBACK
+            // -----------------------------------------------------------------
+            function stopActiveCameraStream() {
+                if (activeStream) {
+                    try {
+                        activeStream.getTracks().forEach(track => track.stop());
+                    } catch (_) {}
+                    activeStream = null;
+                }
+                if (webcamVideo.srcObject) {
+                    webcamVideo.srcObject = null;
+                }
+            }
+
+            async function updatePermissionDiagnostic() {
+                if (!navigator.permissions || !navigator.permissions.query) return;
+                try {
+                    const status = await navigator.permissions.query({ name: 'camera' });
+                    const mapText = {
+                        granted: 'STATUS IZIN: DIIZINKAN (GRANTED)',
+                        prompt: 'STATUS IZIN: MENUNGGU DIALOG IZIN (PROMPT)',
+                        denied: 'STATUS IZIN: DIBLOKIR BROWSER / WEBVIEW (DENIED)'
+                    };
+                    permissionDiagTag.textContent = mapText[status.state] || `STATUS IZIN: ${status.state.toUpperCase()}`;
+                } catch (_) {}
+            }
+
+            function requestUserMediaMultiTier(constraintsList) {
+                return new Promise(async (resolve, reject) => {
+                    let lastErr = null;
+
+                    // Standar modern navigator.mediaDevices.getUserMedia
+                    if (navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === 'function') {
+                        for (const constraints of constraintsList) {
+                            try {
+                                const stream = await navigator.mediaDevices.getUserMedia(constraints);
+                                if (stream) return resolve(stream);
+                            } catch (err) {
+                                lastErr = err;
+                            }
+                        }
+
+                        // Upaya tambahan: enumerasi deviceId kamera pertama jika constraint umum gagal
+                        try {
+                            if (typeof navigator.mediaDevices.enumerateDevices === 'function') {
+                                const devices = await navigator.mediaDevices.enumerateDevices();
+                                const videoInputs = devices.filter(d => d.kind === 'videoinput');
+                                for (const dev of videoInputs) {
+                                    if (dev.deviceId) {
+                                        try {
+                                            const stream = await navigator.mediaDevices.getUserMedia({
+                                                video: { deviceId: { exact: dev.deviceId } },
+                                                audio: false
+                                            });
+                                            if (stream) return resolve(stream);
+                                        } catch (err) {
+                                            lastErr = err;
+                                        }
+                                    }
+                                }
+                            }
+                        } catch (_) {}
+                    }
+
+                    // Legacy fallback (WebView Android/iOS versi lama)
+                    const legacyGetUserMedia = navigator.getUserMedia || navigator.webkitGetUserMedia || navigator.mozGetUserMedia;
+                    if (typeof legacyGetUserMedia === 'function') {
+                        legacyGetUserMedia.call(
+                            navigator,
+                            { video: true, audio: false },
+                            stream => resolve(stream),
+                            err => reject(err || lastErr || new Error('Legacy getUserMedia gagal'))
+                        );
+                        return;
+                    }
+
+                    reject(lastErr || new Error('API kamera tidak tersedia di konteks halaman ini.'));
+                });
+            }
+
+            async function initWebcam(isUserGesture = false) {
+                if (state.isRequestingCamera) return;
+                state.isRequestingCamera = true;
+
+                await updatePermissionDiagnostic();
+                permissionDiagTag.textContent = 'STATUS IZIN: MEMINTA AKSES KAMERA...';
+                lcdStatusFooter.textContent = 'MEMINTA IZIN KAMERA...';
+
+                // Matikan stream lama hanya saat inisialisasi / flip lensa
+                stopActiveCameraStream();
+
+                const tierConstraints = [
+                    { video: { facingMode: state.facingMode }, audio: false },
+                    { video: { facingMode: { ideal: state.facingMode } }, audio: false },
+                    { video: true, audio: false }
+                ];
+
+                try {
+                    const stream = await requestUserMediaMultiTier(tierConstraints);
+                    activeStream = stream;
+                    webcamVideo.srcObject = stream;
+                    webcamVideo.setAttribute('playsinline', 'true');
+                    webcamVideo.setAttribute('webkit-playsinline', 'true');
+                    webcamVideo.muted = true;
+
+                    await webcamVideo.play();
+
+                    state.sourceType = 'webcam';
+                    cameraNoticeOverlay.classList.add('hidden');
+                    sourceModeBadge.textContent = state.facingMode === 'user' ? 'KAMERA DEPAN' : 'KAMERA AKTIF';
+                    topActivateCamBtn.classList.add('active-toggle');
+                    powerLed.className = 'w-2 h-2 rounded-full bg-emerald-300 shadow-[0_0_8px_#6ee7b7]';
+                    lcdStatusFooter.textContent = 'TFT COLOR LCD 1.8" • LIVE 0.2MP';
+                    await updatePermissionDiagnostic();
+                } catch (err) {
+                    const errName = (err && err.name) ? err.name : 'BlockedError';
+                    const isSecure = window.isSecureContext;
+
+                    cameraNoticeOverlay.classList.remove('hidden');
+                    sourceModeBadge.textContent = 'IZINKAN KAMERA';
+                    powerLed.className = 'w-2 h-2 rounded-full bg-amber-300';
+                    lcdStatusFooter.textContent = 'KAMERA LIVE DIBLOKIR / TERKUNCI';
+                    await updatePermissionDiagnostic();
+
+                    if (!isSecure && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+                        cameraNoticeTitle.textContent = 'Halaman Bukan HTTPS / Secure Context';
+                        cameraNoticeText.innerHTML = 'Browser memblokir dialog izin kamera karena halaman tidak dibuka lewat HTTPS. Gunakan tombol <strong>Kamera Bawaan HP</strong> atau <strong>Galeri</strong> di bawah.';
+                        permissionDiagTag.textContent = `ERROR: INSECURE CONTEXT (${errName})`;
+                    } else if (errName === 'NotAllowedError' || errName === 'PermissionDeniedError') {
+                        cameraNoticeTitle.textContent = 'Dialog Izin Diblokir oleh WebView / Browser';
+                        cameraNoticeText.innerHTML = 'WebView aplikasi ini memblokir pop-up izin kamera live. Ketuk <strong>Kamera Bawaan HP</strong> untuk memotret langsung pakai kamera ponsel dan mengubahnya ke 0.2 MP, atau buka halaman ini di Chrome/Safari.';
+                        permissionDiagTag.textContent = `STATUS IZIN: DITOLAK / DIBLOKIR (${errName})`;
+                    } else if (errName === 'NotReadableError' || errName === 'TrackStartError') {
+                        cameraNoticeTitle.textContent = 'Kamera Sedang Dipakai Aplikasi Lain';
+                        cameraNoticeText.innerHTML = 'Tutup aplikasi lain yang memakai kamera lalu ketuk <strong>AKTIFKAN &amp; IZINKAN KAMERA</strong> lagi.';
+                        permissionDiagTag.textContent = `ERROR PERANGKAT: ${errName}`;
+                    } else {
+                        cameraNoticeTitle.textContent = 'Kamera Live Tidak Dapat Dibuka';
+                        cameraNoticeText.innerHTML = 'Tekan <strong>AKTIFKAN &amp; IZINKAN KAMERA</strong> untuk mencoba ulang, atau gunakan tombol <strong>Kamera Bawaan HP</strong> untuk menjepret langsung.';
+                        permissionDiagTag.textContent = `DIAGNOSTIK: ${errName}`;
+                    }
+
+                    if (!isUserGesture && state.sourceType !== 'image') {
+                        // Tetap render pola demo bergerak di belakang overlay agar kanvas siap
+                        state.sourceType = 'demo';
+                    }
+                } finally {
+                    state.isRequestingCamera = false;
+                }
+            }
+
+            // -----------------------------------------------------------------
+            // 4. PEMROSESAN PIXEL SENSOR 0.2 MP (WARNA CCD, ZOOM & TIMESTAMP)
+            // -----------------------------------------------------------------
+            function getRetroTimestampString() {
+                const now = new Date();
+                const yy = '03';
+                const mm = String(now.getMonth() + 1).padStart(2, '0');
+                const dd = String(now.getDate()).padStart(2, '0');
+                return `'${yy} ${mm} ${dd}`;
+            }
+
+            function drawDemoSensorPattern(ctx, w, h) {
+                demoAnimPhase += 0.04;
+                const grad = ctx.createLinearGradient(0, 0, w, h);
+                grad.addColorStop(0, '#1e3a8a');
+                grad.addColorStop(0.5, '#0f766e');
+                grad.addColorStop(1, '#b45309');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, w, h);
+
+                const cx = w * 0.5 + Math.cos(demoAnimPhase) * (w * 0.16);
+                const cy = h * 0.45 + Math.sin(demoAnimPhase * 1.3) * (h * 0.12);
+                ctx.fillStyle = '#f97316';
+                ctx.beginPath();
+                ctx.arc(cx, cy, Math.min(w, h) * 0.15, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = 'rgba(255,255,255,0.16)';
+                for (let x = 0; x < w; x += 24) {
+                    ctx.fillRect(x, 0, 2, h);
+                }
+                for (let y = 0; y < h; y += 24) {
+                    ctx.fillRect(0, y, w, 2);
+                }
+
+                ctx.fillStyle = '#ffffff';
+                ctx.font = `bold ${Math.max(12, Math.round(w * 0.036))}px monospace`;
+                ctx.textAlign = 'center';
+                ctx.fillText('DEMO SENSOR 0.2 MP', w / 2, h * 0.52);
+            }
+
+            function applyCcdColorFilter(imageData, mode) {
+                const data = imageData.data;
+                for (let i = 0; i < data.length; i += 4) {
+                    let r = data[i];
+                    let g = data[i + 1];
+                    let b = data[i + 2];
+
+                    const grain = ((i * 13 + demoAnimPhase * 97) % 9) - 4;
+                    r += grain;
+                    g += grain;
+                    b += grain;
+
+                    if (mode === 'sepia') {
+                        const nr = r * 0.393 + g * 0.769 + b * 0.189;
+                        const ng = r * 0.349 + g * 0.686 + b * 0.168;
+                        const nb = r * 0.272 + g * 0.534 + b * 0.131;
+                        r = nr; g = ng; b = nb;
+                    } else if (mode === 'bw') {
+                        const avg = 0.299 * r + 0.587 * g + 0.114 * b;
+                        const contrasted = (avg - 128) * 1.35 + 128;
+                        r = g = b = contrasted;
+                    } else if (mode === 'nokia') {
+                        r = r * 0.86;
+                        g = g * 1.04 + 6;
+                        b = b * 1.16 + 14;
+                    } else if (mode === 'kodak') {
+                        r = r * 1.15 + 10;
+                        g = g * 1.05 + 4;
+                        b = b * 0.84;
+                    } else {
+                        r = (r - 128) * 1.08 + 130;
+                        g = (g - 128) * 1.08 + 130;
+                        b = (b - 128) * 1.06 + 126;
+                    }
+
+                    data[i] = Math.max(0, Math.min(255, r));
+                    data[i + 1] = Math.max(0, Math.min(255, g));
+                    data[i + 2] = Math.max(0, Math.min(255, b));
+                }
+                return imageData;
+            }
+
+            function renderSensorFrame(includeTimestampInPixels = false) {
+                const targetW = state.width;
+                const targetH = state.height;
+
+                if (sensorCanvas.width !== targetW || sensorCanvas.height !== targetH) {
+                    sensorCanvas.width = targetW;
+                    sensorCanvas.height = targetH;
+                }
+
+                sensorCtx.imageSmoothingEnabled = false;
+
+                let srcEl = null;
+                let srcW = 0;
+                let srcH = 0;
+
+                if (state.sourceType === 'webcam' && webcamVideo.readyState >= 2) {
+                    srcEl = webcamVideo;
+                    srcW = webcamVideo.videoWidth;
+                    srcH = webcamVideo.videoHeight;
+                } else if (state.sourceType === 'image' && uploadedImgSource.complete && uploadedImgSource.naturalWidth > 0) {
+                    srcEl = uploadedImgSource;
+                    srcW = uploadedImgSource.naturalWidth;
+                    srcH = uploadedImgSource.naturalHeight;
+                }
+
+                if (srcEl && srcW > 0 && srcH > 0) {
+                    const targetAspect = targetW / targetH;
+                    const srcAspect = srcW / srcH;
+
+                    let cropW = srcW;
+                    let cropH = srcH;
+
+                    if (srcAspect > targetAspect) {
+                        cropW = srcH * targetAspect;
+                    } else {
+                        cropH = srcW / targetAspect;
+                    }
+
+                    cropW /= state.digitalZoom;
+                    cropH /= state.digitalZoom;
+
+                    const sx = (srcW - cropW) / 2;
+                    const sy = (srcH - cropH) / 2;
+
+                    sensorCtx.save();
+                    if (state.sourceType === 'webcam' && state.facingMode === 'user') {
+                        sensorCtx.translate(targetW, 0);
+                        sensorCtx.scale(-1, 1);
+                    }
+                    sensorCtx.drawImage(srcEl, sx, sy, cropW, cropH, 0, 0, targetW, targetH);
+                    sensorCtx.restore();
+                } else {
+                    drawDemoSensorPattern(sensorCtx, targetW, targetH);
+                }
+
+                const imgData = sensorCtx.getImageData(0, 0, targetW, targetH);
+                applyCcdColorFilter(imgData, state.colorMode);
+                sensorCtx.putImageData(imgData, 0, 0);
+
+                if (includeTimestampInPixels && state.showTimestamp) {
+                    const stamp = getRetroTimestampString();
+                    const fontSize = Math.max(14, Math.round(targetH * 0.052));
+                    sensorCtx.save();
+                    sensorCtx.font = `bold ${fontSize}px "VT323", monospace`;
+                    sensorCtx.textAlign = 'right';
+                    sensorCtx.textBaseline = 'bottom';
+                    const padX = Math.round(targetW * 0.035);
+                    const padY = Math.round(targetH * 0.035);
+
+                    sensorCtx.fillStyle = 'rgba(0, 0, 0, 0.85)';
+                    sensorCtx.fillText(stamp, targetW - padX + 1.5, targetH - padY + 1.5);
+                    sensorCtx.fillStyle = '#ff6a00';
+                    sensorCtx.fillText(stamp, targetW - padX, targetH - padY);
+                    sensorCtx.restore();
+                }
+            }
+
+            // -----------------------------------------------------------------
+            // 5. LOOP RENDER VIEWFINDER LCD REAL-TIME
+            // -----------------------------------------------------------------
+            function startViewfinderLoop() {
+                function loop() {
+                    renderSensorFrame(false);
+
+                    if (lcdCanvas.width !== state.width || lcdCanvas.height !== state.height) {
+                        lcdCanvas.width = state.width;
+                        lcdCanvas.height = state.height;
+                    }
+                    lcdCtx.imageSmoothingEnabled = false;
+                    lcdCtx.clearRect(0, 0, lcdCanvas.width, lcdCanvas.height);
+                    lcdCtx.drawImage(sensorCanvas, 0, 0);
+
+                    requestAnimationFrame(loop);
+                }
+                requestAnimationFrame(loop);
+            }
+
+            // -----------------------------------------------------------------
+            // 6. PROSES JEPRET FOTO (SHUTTER CAPTURE)
+            // -----------------------------------------------------------------
+            function triggerFlashEffect() {
+                if (!state.flashEnabled) return;
+                flashOverlay.classList.remove('flash-trigger');
+                void flashOverlay.offsetWidth;
+                flashOverlay.classList.add('flash-trigger');
+            }
+
+            function capturePhoto() {
+                playShutterSound();
+                triggerFlashEffect();
+
+                renderSensorFrame(true);
+
+                const dataUrl = sensorCanvas.toDataURL('image/jpeg', state.jpegQuality);
+                const approxBytes = Math.round((dataUrl.length - 'data:image/jpeg;base64,'.length) * 0.75);
+                const sizeKb = Math.max(1, (approxBytes / 1024).toFixed(1));
+                const mpValue = ((state.width * state.height) / 1_000_000).toFixed(2);
+
+                const photoRecord = {
+                    id: 'img_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+                    dataUrl,
+                    width: state.width,
+                    height: state.height,
+                    orientation: state.orientation,
+                    mp: mpValue,
+                    sizeKb,
+                    colorMode: state.colorMode,
+                    timestamp: getRetroTimestampString()
+                };
+
+                state.photos.unshift(photoRecord);
+                updateMemoryHud();
+                renderGalleryStrip();
+                openPhotoModal(photoRecord.id);
+            }
+
+            // -----------------------------------------------------------------
+            // 7. GALERI MEMORI & HUD UPDATE
+            // -----------------------------------------------------------------
+            const galleryStrip = document.getElementById('galleryStrip');
+            const emptyGalleryPlaceholder = document.getElementById('emptyGalleryPlaceholder');
+            const galleryCountBadge = document.getElementById('galleryCountBadge');
+            const clearGalleryBtn = document.getElementById('clearGalleryBtn');
+
+            function updateMemoryHud() {
+                const remaining = Math.max(0, state.maxMemory - state.photos.length);
+                osdMemoryCounter.textContent = `${String(remaining).padStart(2, '0')} SISA`;
+                galleryCountBadge.textContent = `${state.photos.length} Foto`;
+                clearGalleryBtn.classList.toggle('hidden', state.photos.length === 0);
+
+                const estKb = Math.round((state.width * state.height * 0.14) * (0.4 + state.jpegQuality));
+                liveSizeEstimate.textContent = `EST. FILE: ~${estKb} KB`;
+            }
+
+            function renderGalleryStrip() {
+                galleryStrip.innerHTML = '';
+
+                if (state.photos.length === 0) {
+                    galleryStrip.appendChild(emptyGalleryPlaceholder);
+                    return;
+                }
+
+                state.photos.forEach((photo, index) => {
+                    const card = document.createElement('div');
+                    card.className = 'shrink-0 w-44 rounded-xl bg-zinc-950 border border-white/15 p-2 flex flex-col gap-1.5 hover:border-orange-500/70 transition cursor-pointer group';
+                    const orientTag = photo.orientation === 'portrait' ? 'POTRET' : 'LANSKAP';
+
+                    card.innerHTML = `
+                        <div class="relative w-full aspect-[4/3] bg-black rounded-lg overflow-hidden border border-white/10">
+                            <img src="${photo.dataUrl}" alt="Foto 0.2 MP #${state.photos.length - index}" class="w-full h-full object-contain pixelated-view group-hover:scale-105 transition-transform duration-150">
+                            <span class="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-black/75 text-[10px] font-mono text-amber-300 font-bold">
+                                ${photo.width}×${photo.height}
+                            </span>
+                            <span class="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-black/75 text-[9px] font-mono text-sky-300 font-bold">
+                                ${orientTag}
+                            </span>
+                        </div>
+                        <div class="flex items-center justify-between text-[11px] font-mono px-0.5">
+                            <span class="text-zinc-300 font-bold">${photo.sizeKb} KB</span>
+                            <span class="text-orange-400">${photo.mp} MP</span>
+                        </div>
+                    `;
+
+                    card.addEventListener('click', () => openPhotoModal(photo.id));
+                    galleryStrip.appendChild(card);
+                });
+            }
+
+            // -----------------------------------------------------------------
+            // 8. MODAL PRATINJAU & UNDUH / SIMPAN JPG (MULTI-JALUR HP & DESKTOP)
+            // -----------------------------------------------------------------
+            const photoPreviewModal = document.getElementById('photoPreviewModal');
+            const modalPreviewImage = document.getElementById('modalPreviewImage');
+            const modalPhotoSpecs = document.getElementById('modalPhotoSpecs');
+            const modalFeedbackBanner = document.getElementById('modalFeedbackBanner');
+            const modalShareSaveBtn = document.getElementById('modalShareSaveBtn');
+            const modalDownloadBtn = document.getElementById('modalDownloadBtn');
+
+            function showModalFeedback(msg) {
+                modalFeedbackBanner.textContent = msg;
+                modalFeedbackBanner.classList.remove('hidden');
+            }
+
+            function dataUrlToBlob(dataUrl) {
+                const parts = dataUrl.split(',');
+                const mime = parts[0].match(/:(.*?);/)[1] || 'image/jpeg';
+                const binary = atob(parts[1]);
+                const len = binary.length;
+                const bytes = new Uint8Array(len);
+                for (let i = 0; i < len; i++) {
+                    bytes[i] = binary.charCodeAt(i);
+                }
+                return new Blob([bytes], { type: mime });
+            }
+
+            async function shareOrSavePhotoFile(photo) {
+                const filename = `DIGICAM_02MP_${photo.width}x${photo.height}_${Date.now()}.jpg`;
+                try {
+                    const blob = dataUrlToBlob(photo.dataUrl);
+                    const file = new File([blob], filename, { type: 'image/jpeg' });
+                    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                        await navigator.share({
+                            files: [file],
+                            title: 'Foto Kamera Retro 0.2 MP',
+                            text: `Jepretan 0.2 MP (${photo.width}x${photo.height})`
+                        });
+                        showModalFeedback('Menu simpan/bagikan dibuka. Pilih "Simpan Gambar" atau galeri.');
+                        return true;
+                    }
+                } catch (err) {
+                    if (err && err.name === 'AbortError') return true;
+                }
+                return false;
+            }
+
+            async function triggerRobustDownload(photo) {
+                const filename = `DIGICAM_02MP_${photo.width}x${photo.height}_${Date.now()}.jpg`;
+
+                // Native Android app (Capacitor): save to cache, then open the share sheet
+                if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) {
+                    try {
+                        const { Filesystem, Share } = window.Capacitor.Plugins;
+                        const saved = await Filesystem.writeFile({
+                            path: filename,
+                            data: photo.dataUrl.split(',')[1],
+                            directory: 'CACHE'
+                        });
+                        await Share.share({ title: 'Foto Kamera Retro 0.2 MP', files: [saved.uri] });
+                        return;
+                    } catch (e) {
+                        if (e && /cancel/i.test(String(e.message || e))) return;
+                    }
+                }
+                const isMobileOrWebView = /Android|iPhone|iPad|iPod|wv/i.test(navigator.userAgent);
+
+                if (isMobileOrWebView) {
+                    const shared = await shareOrSavePhotoFile(photo);
+                    if (shared) return;
+                }
+
+                try {
+                    const blob = dataUrlToBlob(photo.dataUrl);
+                    const blobUrl = URL.createObjectURL(blob);
+                    const link = document.createElement('a');
+                    link.href = blobUrl;
+                    link.download = filename;
+                    link.style.display = 'none';
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    setTimeout(() => URL.revokeObjectURL(blobUrl), 4000);
+                    showModalFeedback('Perintah unduh dikirim! Jika tidak muncul di HP, tekan & tahan foto di atas lalu pilih "Simpan Gambar".');
+                } catch (_) {
+                    showModalFeedback('Browser membatasi unduhan otomatis. Tekan & tahan gambar di atas untuk menyimpannya.');
+                }
+            }
+
+            function openPhotoModal(photoId) {
+                const photo = state.photos.find(p => p.id === photoId);
+                if (!photo) return;
+
+                state.activeModalPhotoId = photo.id;
+                modalPreviewImage.src = photo.dataUrl;
+                modalFeedbackBanner.classList.add('hidden');
+                const orientText = photo.orientation === 'portrait' ? 'Potret' : 'Lanskap';
+                modalPhotoSpecs.textContent = `${orientText} • ${photo.width} × ${photo.height} px • ${photo.mp} MP • ${photo.sizeKb} KB (JPEG)`;
+
+                photoPreviewModal.classList.remove('hidden');
+                photoPreviewModal.classList.add('flex');
+                playUiBeep(1300);
+            }
+
+            function closePhotoModal() {
+                photoPreviewModal.classList.add('hidden');
+                photoPreviewModal.classList.remove('flex');
+                state.activeModalPhotoId = null;
+            }
+
+            modalShareSaveBtn.addEventListener('click', async () => {
+                const photo = state.photos.find(p => p.id === state.activeModalPhotoId);
+                if (!photo) return;
+                const ok = await shareOrSavePhotoFile(photo);
+                if (!ok) {
+                    showModalFeedback('WebView tidak mendukung tombol Share. Tekan & tahan gambar di atas lalu pilih "Simpan Gambar".');
+                }
+            });
+
+            modalDownloadBtn.addEventListener('click', () => {
+                const photo = state.photos.find(p => p.id === state.activeModalPhotoId);
+                if (!photo) return;
+                triggerRobustDownload(photo);
+            });
+
+            document.getElementById('modalDeletePhotoBtn').addEventListener('click', () => {
+                if (!state.activeModalPhotoId) return;
+                state.photos = state.photos.filter(p => p.id !== state.activeModalPhotoId);
+                updateMemoryHud();
+                renderGalleryStrip();
+                closePhotoModal();
+                playUiBeep(700);
+            });
+
+            document.getElementById('closeModalBtn').addEventListener('click', closePhotoModal);
+            document.getElementById('modalCloseSecondaryBtn').addEventListener('click', closePhotoModal);
+            photoPreviewModal.addEventListener('click', (e) => {
+                if (e.target === photoPreviewModal) closePhotoModal();
+            });
+
+            clearGalleryBtn.addEventListener('click', () => {
+                state.photos = [];
+                updateMemoryHud();
+                renderGalleryStrip();
+                playUiBeep(600);
+            });
+
+            // -----------------------------------------------------------------
+            // 9. BINDING KONTROL PERANGKAT KERAS KAMERA
+            // -----------------------------------------------------------------
+            function applyOrientationAndResolution() {
+                const isPortrait = state.orientation === 'portrait';
+                state.width = isPortrait ? state.baseHeight : state.baseWidth;
+                state.height = isPortrait ? state.baseWidth : state.baseHeight;
+
+                const mp = ((state.width * state.height) / 1_000_000).toFixed(2);
+                osdResLabel.textContent = `${state.width}x${state.height} (${mp}MP)`;
+                osdOrientBadge.textContent = isPortrait ? 'POTRET' : 'LANSKAP';
+
+                // Ubah rasio bingkai LCD secara instan TANPA memutus stream kamera
+                const isWide = (state.baseWidth / state.baseHeight) > 1.5;
+                viewfinderFrame.classList.remove('aspect-[4/3]', 'aspect-[3/4]', 'aspect-[16/9]', 'aspect-[9/16]', 'is-portrait-frame');
+
+                if (isPortrait) {
+                    viewfinderFrame.classList.add(isWide ? 'aspect-[9/16]' : 'aspect-[3/4]', 'is-portrait-frame');
+                } else {
+                    viewfinderFrame.classList.add(isWide ? 'aspect-[16/9]' : 'aspect-[4/3]');
+                }
+
+                const opts = resolutionSelect.options;
+                if (opts[0]) opts[0].textContent = isPortrait ? '384 × 512 (0.20 MP • 3:4 Potret)' : '512 × 384 (0.20 MP • 4:3 Klasik)';
+                if (opts[1]) opts[1].textContent = isPortrait ? '360 × 480 (0.17 MP • Ponsel Potret)' : '480 × 360 (0.17 MP • Ponsel 2003)';
+                if (opts[2]) opts[2].textContent = isPortrait ? '306 × 544 (0.17 MP • 9:16 Story)' : '544 × 306 (0.17 MP • 16:9 Wide)';
+
+                orientLandscapeBtn.classList.toggle('active-toggle', !isPortrait);
+                orientPortraitBtn.classList.toggle('active-toggle', isPortrait);
+                updateMemoryHud();
+            }
+
+            orientLandscapeBtn.addEventListener('click', () => {
+                if (state.orientation === 'landscape') return;
+                state.orientation = 'landscape';
+                applyOrientationAndResolution();
+                playUiBeep(1300);
+            });
+
+            orientPortraitBtn.addEventListener('click', () => {
+                if (state.orientation === 'portrait') return;
+                state.orientation = 'portrait';
+                applyOrientationAndResolution();
+                playUiBeep(1350);
+            });
+
+            document.getElementById('shutterBtn').addEventListener('click', capturePhoto);
+
+            document.addEventListener('keydown', (e) => {
+                if (e.code === 'Space' && document.activeElement.tagName !== 'SELECT' && document.activeElement.tagName !== 'INPUT') {
+                    e.preventDefault();
+                    capturePhoto();
+                } else if (e.key === 'Escape') {
+                    closePhotoModal();
+                }
+            });
+
+            // Tombol Pemicu Izin Kamera (User Gesture Langsung)
+            document.getElementById('forceRequestCamBtn').addEventListener('click', () => {
+                playUiBeep(1400);
+                initWebcam(true);
+            });
+
+            topActivateCamBtn.addEventListener('click', () => {
+                playUiBeep(1400);
+                initWebcam(true);
+            });
+
+            document.getElementById('switchCameraBtn').addEventListener('click', () => {
+                state.facingMode = state.facingMode === 'environment' ? 'user' : 'environment';
+                playUiBeep(1400);
+                initWebcam(true);
+            });
+
+            const flashToggleBtn = document.getElementById('flashToggleBtn');
+            flashToggleBtn.addEventListener('click', () => {
+                state.flashEnabled = !state.flashEnabled;
+                flashToggleBtn.classList.toggle('active-toggle', state.flashEnabled);
+                osdFlashBadge.textContent = state.flashEnabled ? '⚡AUTO' : '⚡OFF';
+                osdFlashBadge.className = state.flashEnabled ? 'text-amber-300' : 'text-zinc-500';
+                playUiBeep(1100);
+            });
+
+            const timestampToggleBtn = document.getElementById('timestampToggleBtn');
+            timestampToggleBtn.addEventListener('click', () => {
+                state.showTimestamp = !state.showTimestamp;
+                timestampToggleBtn.classList.toggle('active-toggle', state.showTimestamp);
+                osdTimestampPreview.classList.toggle('hidden', !state.showTimestamp);
+                playUiBeep(1150);
+            });
+
+            const soundToggleBtn = document.getElementById('soundToggleBtn');
+            soundToggleBtn.addEventListener('click', () => {
+                state.soundEnabled = !state.soundEnabled;
+                soundToggleBtn.classList.toggle('active-toggle', state.soundEnabled);
+                if (state.soundEnabled) playUiBeep(1500);
+            });
+
+            resolutionSelect.addEventListener('change', (e) => {
+                const [w, h] = e.target.value.split('x').map(Number);
+                state.baseWidth = w;
+                state.baseHeight = h;
+                applyOrientationAndResolution();
+                playUiBeep(1250);
+            });
+
+            document.getElementById('colorModeSelect').addEventListener('change', (e) => {
+                state.colorMode = e.target.value;
+                const labels = {
+                    normal: 'CCD NORMAL',
+                    sepia: 'SEPIA',
+                    bw: 'B&W MONO',
+                    nokia: 'COOL TINT',
+                    kodak: 'WARM TOY'
+                };
+                osdColorBadge.textContent = labels[state.colorMode] || 'CCD NORMAL';
+                playUiBeep(1250);
+            });
+
+            const digitalZoomRange = document.getElementById('digitalZoomRange');
+            const zoomValueText = document.getElementById('zoomValueText');
+            digitalZoomRange.addEventListener('input', (e) => {
+                state.digitalZoom = parseFloat(e.target.value);
+                const formatted = `${state.digitalZoom.toFixed(1)}x`;
+                zoomValueText.textContent = formatted;
+                osdZoomBadge.textContent = formatted;
+            });
+
+            const jpegQualityRange = document.getElementById('jpegQualityRange');
+            const qualityValueText = document.getElementById('qualityValueText');
+            jpegQualityRange.addEventListener('input', (e) => {
+                const pct = parseInt(e.target.value, 10);
+                state.jpegQuality = pct / 100;
+                let desc = 'Sedang';
+                if (pct <= 25) desc = 'Kasar';
+                else if (pct >= 75) desc = 'Halus';
+                qualityValueText.textContent = `${pct}% (${desc})`;
+                osdQualityBadge.textContent = `JPG ${pct}%`;
+                updateMemoryHud();
+            });
+
+            // Handler untuk Kamera Bawaan HP maupun Unggah Foto Galeri
+            function handleSelectedImageFile(file) {
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    uploadedImgSource.onload = () => {
+                        stopActiveCameraStream();
+                        state.sourceType = 'image';
+                        cameraNoticeOverlay.classList.add('hidden');
+                        sourceModeBadge.textContent = 'MODE FOTO HP';
+                        powerLed.className = 'w-2 h-2 rounded-full bg-sky-300';
+                        lcdStatusFooter.textContent = 'FOTO DIMUAT • TEKAN JEPRET';
+                        playUiBeep(1350);
+                    };
+                    uploadedImgSource.src = ev.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+
+            document.getElementById('nativeCameraCaptureInput').addEventListener('change', (e) => {
+                handleSelectedImageFile(e.target.files && e.target.files[0]);
+                e.target.value = '';
+            });
+
+            document.getElementById('uploadPhotoInput').addEventListener('change', (e) => {
+                handleSelectedImageFile(e.target.files && e.target.files[0]);
+                e.target.value = '';
+            });
+
+            document.getElementById('useDemoSceneBtn').addEventListener('click', () => {
+                stopActiveCameraStream();
+                state.sourceType = 'demo';
+                cameraNoticeOverlay.classList.add('hidden');
+                sourceModeBadge.textContent = 'DEMO SENSOR';
+                powerLed.className = 'w-2 h-2 rounded-full bg-amber-400';
+                lcdStatusFooter.textContent = 'MODE DEMO SENSOR 0.2 MP';
+                playUiBeep(1000);
+            });
+
+            // -----------------------------------------------------------------
+            // 10. INISIALISASI AWAL
+            // -----------------------------------------------------------------
+            applyOrientationAndResolution();
+            osdTimestampPreview.textContent = getRetroTimestampString();
+            updateMemoryHud();
+            startViewfinderLoop();
+            initWebcam(false);
+        })();
+    </script>
+</body>
+</html>

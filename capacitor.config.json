@@ -1,0 +1,6 @@
+{
+  "appId": "com.kameraretro.app",
+  "appName": "Kamera Retro",
+  "webDir": "www",
+  "android": { "allowMixedContent": false }
+}
