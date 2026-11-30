@@ -1350,7 +1350,7 @@
                 updateMemoryHud();
                 renderGalleryStrip();
                 lcdStatusFooter.textContent = `AUTO-SAVE MEMORI INTERNAL (${photoRecord.width}x${photoRecord.height})`;
-                openPhotoModal(photoRecord.id);
+                if (isNativeApp) { autoSaveToGallery(photoRecord); } else { showAppToast('Foto masuk ke strip galeri (ketuk untuk membuka / unduh)'); }
             }
 
 
@@ -1482,7 +1482,7 @@
                     persistMediaToInternalMemory(clipRecord);
                     updateMemoryHud();
                     renderGalleryStrip();
-                    openPhotoModal(clipRecord.id);
+                    if (isNativeApp) { autoSaveToGallery(clipRecord); } else { showAppToast('Video masuk ke strip galeri (ketuk untuk membuka / unduh)'); }
                     lcdStatusFooter.textContent = `AUTO-SAVE VIDEO 0.2MP (${durText})`;
                 };
 
@@ -1965,7 +1965,7 @@
             // -----------------------------------------------------------------
             // APLIKASI ANDROID (Capacitor): simpan langsung ke galeri + popup
             // -----------------------------------------------------------------
-            const isNativeApp = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
+            const isNativeApp = !!(window.Capacitor && ((typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform()) || (typeof window.Capacitor.getPlatform === 'function' && window.Capacitor.getPlatform() !== 'web')));
 
             function showAppPopup(title, message, isError) {
                 const old = document.getElementById('appSavePopup');
@@ -2014,27 +2014,70 @@
 
             function buildMediaMeta(photo) {
                 const isVid = photo.mediaType === 'video';
-                const ext = isVid ? (photo.ext || 'webm') : 'jpg';
                 const mime = (isVid ? (photo.mimeType || 'video/webm') : 'image/jpeg').split(';')[0];
+                const ext = isVid ? (mime.includes('mp4') ? 'mp4' : 'webm') : 'jpg';
                 const filename = `DIGICAM_02MP_${isVid ? 'VID_' : ''}${photo.width}x${photo.height}_${Date.now()}.${ext}`;
                 return { isVid, ext, mime, filename };
             }
 
+            function showAppToast(message) {
+                const old = document.getElementById('appToast');
+                if (old) old.remove();
+                const t = document.createElement('div');
+                t.id = 'appToast';
+                t.textContent = message;
+                t.style.cssText = 'position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 90px);transform:translateX(-50%);z-index:99998;background:rgba(16,185,129,.95);color:#fff;font:700 12.5px Inter,system-ui,sans-serif;padding:10px 16px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.5);pointer-events:none;max-width:90vw;text-align:center;';
+                document.body.appendChild(t);
+                setTimeout(() => { t.style.transition = 'opacity .4s'; t.style.opacity = '0'; }, 1800);
+                setTimeout(() => t.remove(), 2300);
+            }
+
+            // Kirim file ke Android per potongan (aman untuk video berukuran besar / bersuara)
+            async function sendToNative(plugin, blob, filename, mime) {
+                const CHUNK = 768 * 1024; // kelipatan 3 byte
+                const total = Math.max(1, Math.ceil(blob.size / CHUNK));
+                const uploadId = 'u' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+                let result = null;
+                for (let i = 0; i < total; i++) {
+                    const part = blob.slice(i * CHUNK, Math.min(blob.size, (i + 1) * CHUNK));
+                    const b64 = await blobToBase64(part);
+                    result = await plugin.saveChunk({
+                        uploadId: uploadId,
+                        index: i,
+                        last: i === total - 1,
+                        data: b64,
+                        filename: filename,
+                        mimeType: mime
+                    });
+                }
+                return result;
+            }
+
             // Simpan ke galeri: Foto -> Pictures/KameraRetro, Video -> Movies/KameraRetro
-            async function saveToGalleryNative(photo) {
+            async function saveToGalleryNative(photo, silent) {
                 const meta = buildMediaMeta(photo);
                 try {
                     const plugin = window.Capacitor.Plugins && window.Capacitor.Plugins.MediaSaver;
                     if (!plugin) throw new Error('Plugin penyimpanan tidak ditemukan');
                     const blob = await getPhotoBlob(photo);
-                    const b64 = await blobToBase64(blob);
-                    const res = await plugin.save({ data: b64, filename: meta.filename, mimeType: meta.mime });
+                    if (!blob || blob.size === 0) throw new Error('File kosong');
+                    const res = await sendToNative(plugin, blob, meta.filename, meta.mime);
                     const where = (res && res.path) ? res.path : ((meta.isVid ? 'Movies' : 'Pictures') + '/KameraRetro/' + meta.filename);
-                    showAppPopup(meta.isVid ? 'Video tersimpan' : 'Foto tersimpan', 'Tersimpan di memori internal:\n' + where + '\n\nBuka aplikasi Galeri / Foto untuk melihatnya.', false);
-                    showModalFeedback('Tersimpan: ' + where);
+                    lcdStatusFooter.textContent = (meta.isVid ? 'VIDEO' : 'FOTO') + ' TERSIMPAN DI GALERI';
+                    if (silent) {
+                        showAppToast((meta.isVid ? 'Video' : 'Foto') + ' tersimpan di Galeri');
+                    } else {
+                        showAppPopup(meta.isVid ? 'Video tersimpan' : 'Foto tersimpan', 'Tersimpan di memori internal:\n' + where + '\n\nBuka aplikasi Galeri / Foto untuk melihatnya.', false);
+                        showModalFeedback('Tersimpan: ' + where);
+                    }
                 } catch (err) {
                     showAppPopup('Gagal menyimpan', String((err && err.message) || err || 'Terjadi kesalahan'), true);
                 }
+            }
+
+            // Simpan otomatis tepat setelah jepret / rekam selesai (tanpa membuka inspeksi)
+            function autoSaveToGallery(photo) {
+                saveToGalleryNative(photo, true);
             }
 
             // Bagikan lewat menu share Android
