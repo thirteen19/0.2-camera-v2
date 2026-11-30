@@ -176,6 +176,200 @@
             margin-left: auto;
             margin-right: auto;
         }
+        body[data-cam-theme="silver"] {
+            background: radial-gradient(circle at 20% 15%, #1e2430 0%, #0d1016 55%, #07080b 100%);
+        }
+        body[data-cam-theme="silver"] .digicam-body {
+            background: linear-gradient(155deg, #d7dce4 0%, #b5bcc8 38%, #8f98a6 75%, #757e8c 100%);
+            color: #18181b;
+        }
+
+        body[data-cam-theme="stealth"] {
+            background: radial-gradient(circle at 20% 15%, #18181b 0%, #09090b 55%, #030304 100%);
+        }
+        body[data-cam-theme="stealth"] .digicam-body {
+            background: linear-gradient(155deg, #3b3f46 0%, #24272c 38%, #16181c 75%, #0d0f12 100%);
+            color: #f4f4f5;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+        }
+        body[data-cam-theme="stealth"] .digicam-body .text-zinc-900 { color: #f4f4f5 !important; }
+        body[data-cam-theme="stealth"] .digicam-body .text-zinc-700 { color: #a1a1aa !important; }
+        body[data-cam-theme="stealth"] .digicam-body .border-black\/15 { border-color: rgba(255, 255, 255, 0.14) !important; }
+
+        body[data-cam-theme="sunset"] {
+            background: radial-gradient(circle at 20% 15%, #3b1912 0%, #170a08 55%, #090403 100%);
+        }
+        body[data-cam-theme="sunset"] .digicam-body {
+            background: linear-gradient(155deg, #ff9a52 0%, #ea580c 38%, #c2410c 75%, #9a3412 100%);
+            color: #fff7ed;
+            border: 1px solid rgba(255, 237, 213, 0.35);
+        }
+        body[data-cam-theme="sunset"] .digicam-body .text-zinc-900 { color: #fff7ed !important; }
+        body[data-cam-theme="sunset"] .digicam-body .text-zinc-700 { color: #ffedd5 !important; }
+        body[data-cam-theme="sunset"] .digicam-body .border-black\/15 { border-color: rgba(255, 237, 213, 0.25) !important; }
+
+        body[data-cam-theme="mint"] {
+            background: radial-gradient(circle at 20% 15%, #112e2a 0%, #071715 55%, #030b0a 100%);
+        }
+        body[data-cam-theme="mint"] .digicam-body {
+            background: linear-gradient(155deg, #99f6e4 0%, #2dd4bf 38%, #0d9488 75%, #0f766e 100%);
+            color: #042f2e;
+            border: 1px solid rgba(255, 255, 255, 0.45);
+        }
+        body[data-cam-theme="mint"] .digicam-body .text-zinc-700 { color: #115e59 !important; }
+
+        body[data-cam-theme="cobalt"] {
+            background: radial-gradient(circle at 20% 15%, #132347 0%, #080f21 55%, #040711 100%);
+        }
+        body[data-cam-theme="cobalt"] .digicam-body {
+            background: linear-gradient(155deg, #60a5fa 0%, #2563eb 38%, #1d4ed8 75%, #1e3a8a 100%);
+            color: #eff6ff;
+            border: 1px solid rgba(219, 234, 254, 0.35);
+        }
+        body[data-cam-theme="cobalt"] .digicam-body .text-zinc-900 { color: #eff6ff !important; }
+        body[data-cam-theme="cobalt"] .digicam-body .text-zinc-700 { color: #dbeafe !important; }
+        body[data-cam-theme="cobalt"] .digicam-body .border-black\/15 { border-color: rgba(219, 234, 254, 0.24) !important; }
+
+    
+        /* ===================================================================== */
+        /* TEMA UI BERAGAM: LIQUID GLASS IPHONE, LEICA RED CAM, SONY, KODAK      */
+        /* ===================================================================== */
+        body[data-ui-theme="liquid_glass"] {
+            background:
+                radial-gradient(circle at 15% 15%, rgba(125, 211, 252, 0.35) 0%, transparent 45%),
+                radial-gradient(circle at 85% 20%, rgba(244, 114, 182, 0.28) 0%, transparent 45%),
+                radial-gradient(circle at 50% 90%, rgba(56, 189, 248, 0.25) 0%, transparent 50%),
+                linear-gradient(160deg, #0b1324 0%, #111c33 55%, #080d18 100%);
+            color: #f8fafc;
+        }
+        body[data-ui-theme="liquid_glass"] .digicam-body {
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.09) 55%, rgba(186, 230, 253, 0.14) 100%);
+            backdrop-filter: blur(28px) saturate(185%);
+            -webkit-backdrop-filter: blur(28px) saturate(185%);
+            border: 1px solid rgba(255, 255, 255, 0.42);
+            box-shadow:
+                0 28px 70px rgba(0, 0, 0, 0.55),
+                inset 0 1.5px 2px rgba(255, 255, 255, 0.65),
+                inset 0 -2px 6px rgba(255, 255, 255, 0.12);
+            color: #ffffff;
+        }
+        body[data-ui-theme="liquid_glass"] .digicam-body .text-zinc-900 { color: #ffffff !important; }
+        body[data-ui-theme="liquid_glass"] .digicam-body .text-zinc-700 { color: rgba(241, 245, 249, 0.82) !important; }
+        body[data-ui-theme="liquid_glass"] .digicam-body .border-black\/15 { border-color: rgba(255, 255, 255, 0.22) !important; }
+        body[data-ui-theme="liquid_glass"] .digicam-grip {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(15, 23, 42, 0.45) 100%);
+            backdrop-filter: blur(20px) saturate(160%);
+            -webkit-backdrop-filter: blur(20px) saturate(160%);
+            border: 1px solid rgba(255, 255, 255, 0.24);
+        }
+        body[data-ui-theme="liquid_glass"] .lcd-bezel {
+            background: rgba(9, 13, 22, 0.72);
+            backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.28);
+        }
+        body[data-ui-theme="liquid_glass"] .hw-btn {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.10) 100%);
+            backdrop-filter: blur(12px);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.36);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+        }
+        body[data-ui-theme="liquid_glass"] .hw-btn.active-toggle {
+            background: linear-gradient(180deg, rgba(56, 189, 248, 0.85) 0%, rgba(2, 132, 199, 0.9) 100%);
+            border-color: rgba(186, 230, 253, 0.75);
+            color: #ffffff;
+        }
+        body[data-ui-theme="liquid_glass"] .shutter-btn {
+            background: radial-gradient(circle at 35% 30%, rgba(255,255,255,0.95) 0%, rgba(224,242,254,0.72) 55%, rgba(125,211,252,0.5) 100%);
+            border-color: rgba(255, 255, 255, 0.75);
+        }
+
+        /* LEICA RED CAM: Minimalis Jerman Matte Hitam + Aksen Merah Leica */
+        body[data-ui-theme="leica_red"] {
+            background: radial-gradient(circle at 80% 10%, rgba(220, 38, 38, 0.22) 0%, transparent 45%),
+                linear-gradient(155deg, #141416 0%, #09090b 65%, #040405 100%);
+            color: #f4f4f5;
+        }
+        body[data-ui-theme="leica_red"] .digicam-body {
+            background: linear-gradient(160deg, #27272a 0%, #18181b 45%, #0f0f11 100%);
+            border: 1px solid rgba(239, 68, 68, 0.45);
+            box-shadow: 0 28px 65px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+            color: #fafafa;
+        }
+        body[data-ui-theme="leica_red"] .digicam-body .text-zinc-900 { color: #fafafa !important; }
+        body[data-ui-theme="leica_red"] .digicam-body .text-zinc-700 { color: #d4d4d8 !important; }
+        body[data-ui-theme="leica_red"] .digicam-body .border-black\/15 { border-color: rgba(239, 68, 68, 0.35) !important; }
+        body[data-ui-theme="leica_red"] .digicam-grip {
+            background: linear-gradient(180deg, #18181b 0%, #09090b 100%);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+        body[data-ui-theme="leica_red"] .hw-btn {
+            background: linear-gradient(180deg, #27272a 0%, #18181b 100%);
+            color: #f4f4f5;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+        body[data-ui-theme="leica_red"] .hw-btn.active-toggle {
+            background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%);
+            border-color: #fca5a5;
+            color: #ffffff;
+            box-shadow: 0 0 14px rgba(239, 68, 68, 0.55);
+        }
+        body[data-ui-theme="leica_red"] .shutter-btn {
+            background: radial-gradient(circle at 35% 30%, #ff6b6b 0%, #dc2626 60%, #7f1d1d 100%);
+            border-color: #fecaca;
+        }
+
+        /* SONY CYBER-SHOT: Metalik Silver-Grafit Presisi & Aksen Biru/Oranye */
+        body[data-ui-theme="sony_cybershot"] {
+            background: radial-gradient(circle at 20% 15%, #1e293b 0%, #0f172a 55%, #020617 100%);
+            color: #e2e8f0;
+        }
+        body[data-ui-theme="sony_cybershot"] .digicam-body {
+            background: linear-gradient(155deg, #cbd5e1 0%, #94a3b8 42%, #64748b 78%, #475569 100%);
+            border: 1px solid rgba(226, 232, 240, 0.55);
+            color: #0f172a;
+        }
+        body[data-ui-theme="sony_cybershot"] .digicam-body .text-zinc-900 { color: #0f172a !important; }
+        body[data-ui-theme="sony_cybershot"] .digicam-body .text-zinc-700 { color: #1e293b !important; }
+        body[data-ui-theme="sony_cybershot"] .digicam-grip {
+            background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+            border: 1px solid rgba(148, 163, 184, 0.25);
+        }
+        body[data-ui-theme="sony_cybershot"] .hw-btn.active-toggle {
+            background: linear-gradient(180deg, #0ea5e9 0%, #0369a1 100%);
+            border-color: #7dd3fc;
+            color: #ffffff;
+            box-shadow: 0 0 12px rgba(14, 165, 233, 0.45);
+        }
+
+        /* KODAK GOLD: Kuning-Oranye Klasik & Cokelat Retro Analog */
+        body[data-ui-theme="kodak_gold"] {
+            background: radial-gradient(circle at 25% 15%, #451a03 0%, #1c0a00 60%, #0a0400 100%);
+            color: #fef3c7;
+        }
+        body[data-ui-theme="kodak_gold"] .digicam-body {
+            background: linear-gradient(155deg, #facc15 0%, #eab308 42%, #ca8a04 78%, #a16207 100%);
+            border: 1px solid rgba(254, 240, 138, 0.65);
+            color: #1c1917;
+        }
+        body[data-ui-theme="kodak_gold"] .digicam-body .text-zinc-900 { color: #1c1917 !important; }
+        body[data-ui-theme="kodak_gold"] .digicam-body .text-zinc-700 { color: #451a03 !important; }
+        body[data-ui-theme="kodak_gold"] .digicam-grip {
+            background: linear-gradient(180deg, #291d14 0%, #140d08 100%);
+            border: 1px solid rgba(250, 204, 21, 0.3);
+        }
+        body[data-ui-theme="kodak_gold"] .hw-btn.active-toggle {
+            background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%);
+            border-color: #fca5a5;
+            color: #ffffff;
+            box-shadow: 0 0 12px rgba(220, 38, 38, 0.45);
+        }
+        body[data-ui-theme="kodak_gold"] .shutter-btn {
+            background: radial-gradient(circle at 35% 30%, #fef08a 0%, #f59e0b 60%, #b45309 100%);
+            border-color: #fde047;
+        }
+        /* ===================================================================== */
+
     </style>
 </head>
 <body class="py-4 px-3 sm:px-6 flex flex-col items-center justify-center">
@@ -199,7 +393,7 @@
                     </div>
                     <div>
                         <div class="flex items-center gap-2">
-                            <h1 class="brand-font font-extrabold text-sm sm:text-base tracking-wider text-zinc-900">0.2MP</h1>
+                            <h1 class="brand-font font-extrabold text-sm sm:text-base tracking-wider text-zinc-900">CYBER-SHOT 0.2MP</h1>
                             <span class="px-2 py-0.5 rounded-full bg-zinc-900/85 text-amber-300 font-mono text-[10px] font-bold">CCD SENSOR</span>
                         </div>
                         <p class="text-[11px] font-semibold text-zinc-700">Lensa Tetap f/2.8 • Resolusi Asli ~200.000 Piksel</p>
@@ -297,7 +491,7 @@
                                         <span id="osdZoomBadge" class="text-sky-300">1.0x</span>
                                         <span id="osdQualityBadge" class="text-zinc-300">JPG 45%</span>
                                     </div>
-                                    <div id="osdTimestampPreview" class="text-orange-500 font-bold tracking-widest text-base sm:text-xl drop-shadow-[0_1px_1px_rgba(0,0,0,1)]">
+                                    <div id="osdTimestampPreview" class="hidden text-orange-500 font-bold tracking-widest text-base sm:text-xl drop-shadow-[0_1px_1px_rgba(0,0,0,1)]">
                                         '03 11 30
                                     </div>
                                 </div>
@@ -393,6 +587,17 @@
                             </div>
                         </div>
 
+                                                <!-- Pilihan Tema UI -->
+                        <div class="space-y-1">
+                            <label for="uiThemeSelect" class="block text-[11px] font-bold text-zinc-300 uppercase tracking-wider">Tema Antarmuka (UI)</label>
+                            <select id="uiThemeSelect" class="w-full px-3 py-2 rounded-xl bg-zinc-900/90 border border-white/15 text-white text-xs font-semibold outline-none focus:border-orange-500">
+                                <option value="liquid_glass" selected>Liquid Glass iPhone</option>
+                                <option value="leica_red">Leica Red Cam</option>
+                                <option value="sony_cybershot">Sony Cyber-shot</option>
+                                <option value="kodak_gold">Kodak Gold Retro</option>
+                            </select>
+                        </div>
+
                         <!-- Pilihan Resolusi Sensor 0.2 MP -->
                         <div class="space-y-1">
                             <label for="resolutionSelect" class="block text-[11px] font-bold text-zinc-300 uppercase tracking-wider">Resolusi Sensor (~0.2 MP)</label>
@@ -445,7 +650,7 @@
 
                         <!-- Toggle Stempel Tanggal, Suara Shutter & Mikrofon Video -->
                         <div class="grid grid-cols-3 gap-1.5 pt-1">
-                            <button id="timestampToggleBtn" type="button" class="hw-btn active-toggle py-2 px-2 rounded-xl text-[10px] font-bold flex items-center justify-center gap-1 cursor-pointer">
+                            <button id="timestampToggleBtn" type="button" class="hw-btn py-2 px-2 rounded-xl text-[10px] font-bold flex items-center justify-center gap-1 cursor-pointer">
                                 <span>📅</span>
                                 <span>Tgl '03</span>
                             </button>
@@ -562,6 +767,8 @@
                 facingMode: 'environment', // 'user' | 'environment'
                 sourceType: 'webcam', // 'webcam' | 'image' | 'demo'
                 maxMemory: 99,
+                uiTheme: 'liquid_glass',
+                autoSaveToInternalMemory: true,
                 photos: [],
                 activeModalPhotoId: null,
                 isRequestingCamera: false
@@ -852,33 +1059,85 @@
             }
 
             function drawDemoSensorPattern(ctx, w, h) {
-                demoAnimPhase += 0.04;
-                const grad = ctx.createLinearGradient(0, 0, w, h);
-                grad.addColorStop(0, '#1e3a8a');
-                grad.addColorStop(0.5, '#0f766e');
-                grad.addColorStop(1, '#b45309');
-                ctx.fillStyle = grad;
+                demoAnimPhase += 1;
+
+                // Buat buffer semut TV CRT beresolusi piksel kasar lalu skala ke kanvas sensor
+                const noiseW = Math.max(64, Math.round(w * 0.45));
+                const noiseH = Math.max(48, Math.round(h * 0.45));
+
+                if (!drawDemoSensorPattern._noiseCanvas) {
+                    drawDemoSensorPattern._noiseCanvas = document.createElement('canvas');
+                    drawDemoSensorPattern._noiseCtx = drawDemoSensorPattern._noiseCanvas.getContext('2d');
+                }
+                const nCanvas = drawDemoSensorPattern._noiseCanvas;
+                const nCtx = drawDemoSensorPattern._noiseCtx;
+                if (nCanvas.width !== noiseW || nCanvas.height !== noiseH) {
+                    nCanvas.width = noiseW;
+                    nCanvas.height = noiseH;
+                }
+
+                const img = nCtx.createImageData(noiseW, noiseH);
+                const d = img.data;
+
+                // Roll bar / gangguan horizontal khas TV CRT jadul
+                const rollBandY = Math.floor(((demoAnimPhase * 2.4) % (noiseH + 18)) - 9);
+                const rollBand2Y = Math.floor(((noiseH - ((demoAnimPhase * 1.3) % (noiseH + 24))) % (noiseH + 24)));
+
+                // Seed deterministik per frame agar semut bergetar cepat & tajam
+                let seed = (Math.floor(demoAnimPhase) * 1664525 + 1013904223) >>> 0;
+                const nextRand = () => {
+                    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+                    return (seed & 0x00ffffff) / 0x01000000;
+                };
+
+                for (let y = 0; y < noiseH; y++) {
+                    // Garis scanline horizontal CRT
+                    const isScanline = (y % 2 === 1);
+                    const distRoll1 = Math.abs(y - rollBandY);
+                    const distRoll2 = Math.abs(y - rollBand2Y);
+                    const rollBoost = distRoll1 < 4 ? (4 - distRoll1) * 28 : (distRoll2 < 2 ? 22 : 0);
+
+                    // Geser horizontal mikro pada pita rolling CRT
+                    const hShift = distRoll1 < 4 ? Math.round(Math.sin(demoAnimPhase * 1.9 + y) * 3) : 0;
+
+                    for (let x = 0; x < noiseW; x++) {
+                        const idx = (y * noiseW + x) * 4;
+                        let val = nextRand() * 255;
+
+                        // Sedikit nuansa abu-biru phosphor CRT + variasi RGB subpixel halus
+                        const subR = nextRand() * 26 - 13;
+                        const subB = nextRand() * 30 - 10;
+
+                        val = val + rollBoost;
+                        if (isScanline) val *= 0.68;
+
+                        const sxIdx = ((y * noiseW + ((x + hShift + noiseW) % noiseW)) * 4);
+                        d[sxIdx] = Math.max(0, Math.min(255, val + subR));
+                        d[sxIdx + 1] = Math.max(0, Math.min(255, val));
+                        d[sxIdx + 2] = Math.max(0, Math.min(255, val + subB));
+                        d[sxIdx + 3] = 255;
+                    }
+                }
+
+                nCtx.putImageData(img, 0, 0);
+
+                ctx.save();
+                ctx.imageSmoothingEnabled = false;
+                ctx.drawImage(nCanvas, 0, 0, noiseW, noiseH, 0, 0, w, h);
+
+                // Vignette sudut layar tabung CRT
+                const vig = ctx.createRadialGradient(w * 0.5, h * 0.5, Math.min(w, h) * 0.25, w * 0.5, h * 0.5, Math.max(w, h) * 0.72);
+                vig.addColorStop(0, 'rgba(0, 0, 0, 0)');
+                vig.addColorStop(1, 'rgba(0, 0, 0, 0.52)');
+                ctx.fillStyle = vig;
                 ctx.fillRect(0, 0, w, h);
 
-                const cx = w * 0.5 + Math.cos(demoAnimPhase) * (w * 0.16);
-                const cy = h * 0.45 + Math.sin(demoAnimPhase * 1.3) * (h * 0.12);
-                ctx.fillStyle = '#f97316';
-                ctx.beginPath();
-                ctx.arc(cx, cy, Math.min(w, h) * 0.15, 0, Math.PI * 2);
-                ctx.fill();
-
-                ctx.fillStyle = 'rgba(255,255,255,0.16)';
-                for (let x = 0; x < w; x += 24) {
-                    ctx.fillRect(x, 0, 2, h);
-                }
-                for (let y = 0; y < h; y += 24) {
-                    ctx.fillRect(0, y, w, 2);
-                }
-
-                ctx.fillStyle = '#ffffff';
-                ctx.font = `bold ${Math.max(12, Math.round(w * 0.036))}px monospace`;
-                ctx.textAlign = 'center';
-                ctx.fillText('DEMO SENSOR 0.2 MP', w / 2, h * 0.52);
+                // Indikator kecil 'NO SIGNAL • CRT' di pojok kiri atas
+                ctx.fillStyle = 'rgba(240, 253, 250, 0.85)';
+                ctx.font = `bold ${Math.max(10, Math.round(w * 0.026))}px monospace`;
+                ctx.textAlign = 'left';
+                ctx.fillText('NO SIGNAL • CRT', Math.max(8, Math.round(w * 0.025)), Math.max(15, Math.round(h * 0.06)));
+                ctx.restore();
             }
 
             function applyCcdColorFilter(imageData, mode) {
@@ -982,7 +1241,7 @@
                 applyCcdColorFilter(imgData, state.colorMode);
                 sensorCtx.putImageData(imgData, 0, 0);
 
-                if (includeTimestampInPixels && state.showTimestamp) {
+                if (false && includeTimestampInPixels && state.showTimestamp) {
                     const stamp = getRetroTimestampString();
                     const fontSize = Math.max(14, Math.round(targetH * 0.052));
                     sensorCtx.save();
@@ -1054,8 +1313,10 @@
                 };
 
                 state.photos.unshift(photoRecord);
+                persistMediaToInternalMemory(photoRecord);
                 updateMemoryHud();
                 renderGalleryStrip();
+                lcdStatusFooter.textContent = `AUTO-SAVE MEMORI INTERNAL (${photoRecord.width}x${photoRecord.height})`;
                 openPhotoModal(photoRecord.id);
             }
 
@@ -1185,10 +1446,11 @@
                     };
 
                     state.photos.unshift(clipRecord);
+                    persistMediaToInternalMemory(clipRecord);
                     updateMemoryHud();
                     renderGalleryStrip();
                     openPhotoModal(clipRecord.id);
-                    lcdStatusFooter.textContent = `VIDEO 0.2MP TERSIMPAN (${durText})`;
+                    lcdStatusFooter.textContent = `AUTO-SAVE VIDEO 0.2MP (${durText})`;
                 };
 
                 state.isRecording = true;
@@ -1262,6 +1524,170 @@
                     shutterActionLabel.textContent = 'JEPRET';
                     shutterActionLabel.className = 'text-[10px] font-bold tracking-wider text-zinc-400 uppercase';
                 }
+            }
+
+            
+            // -----------------------------------------------------------------
+            // 6C. AUTO-SAVE KE MEMORI INTERNAL (INDEXEDDB + LOCALSTORAGE FALLBACK)
+            // -----------------------------------------------------------------
+            const STORAGE_META_KEY = 'digicam_02mp_internal_mem_v1';
+            const IDB_NAME = 'Digicam02MPInternalMemDB';
+            const IDB_STORE = 'media_items';
+            let idbInstance = null;
+
+            function openInternalMemoryDB() {
+                return new Promise((resolve) => {
+                    if (idbInstance) return resolve(idbInstance);
+                    if (typeof indexedDB === 'undefined') return resolve(null);
+                    try {
+                        const req = indexedDB.open(IDB_NAME, 1);
+                        req.onupgradeneeded = (ev) => {
+                            const db = ev.target.result;
+                            if (!db.objectStoreNames.contains(IDB_STORE)) {
+                                db.createObjectStore(IDB_STORE, { keyPath: 'id' });
+                            }
+                        };
+                        req.onsuccess = (ev) => {
+                            idbInstance = ev.target.result;
+                            resolve(idbInstance);
+                        };
+                        req.onerror = () => resolve(null);
+                    } catch (_) {
+                        resolve(null);
+                    }
+                });
+            }
+
+            async function persistMediaToInternalMemory(record) {
+                if (!state.autoSaveToInternalMemory || !record) return;
+
+                // Simpan metadata ringan ke localStorage agar status memori internal selalu terlacak
+                try {
+                    const metaList = state.photos.map(p => ({
+                        id: p.id,
+                        mediaType: p.mediaType || 'photo',
+                        width: p.width,
+                        height: p.height,
+                        orientation: p.orientation,
+                        mp: p.mp,
+                        sizeKb: p.sizeKb,
+                        colorMode: p.colorMode,
+                        timestamp: p.timestamp,
+                        duration: p.duration || null,
+                        fps: p.fps || null,
+                        ext: p.ext || null,
+                        mimeType: p.mimeType || null,
+                        dataUrl: (p.mediaType !== 'video' && typeof p.dataUrl === 'string' && p.dataUrl.length < 350000) ? p.dataUrl : null
+                    }));
+                    localStorage.setItem(STORAGE_META_KEY, JSON.stringify(metaList.slice(0, state.maxMemory)));
+                } catch (_) {}
+
+                // Simpan item lengkap (termasuk Blob video / dataUrl foto) ke IndexedDB
+                const db = await openInternalMemoryDB();
+                if (db) {
+                    try {
+                        const tx = db.transaction(IDB_STORE, 'readwrite');
+                        const store = tx.objectStore(IDB_STORE);
+                        const itemToStore = {
+                            id: record.id,
+                            mediaType: record.mediaType || 'photo',
+                            width: record.width,
+                            height: record.height,
+                            orientation: record.orientation,
+                            mp: record.mp,
+                            sizeKb: record.sizeKb,
+                            colorMode: record.colorMode,
+                            timestamp: record.timestamp,
+                            duration: record.duration || null,
+                            fps: record.fps || null,
+                            ext: record.ext || null,
+                            mimeType: record.mimeType || null,
+                            blob: record.blob || (record.dataUrl ? dataUrlToBlob(record.dataUrl) : null),
+                            dataUrl: record.mediaType !== 'video' ? record.dataUrl : null,
+                            savedAt: Date.now()
+                        };
+                        store.put(itemToStore);
+                    } catch (_) {}
+                }
+            }
+
+            async function removeMediaFromInternalMemory(photoId) {
+                const db = await openInternalMemoryDB();
+                if (db) {
+                    try {
+                        const tx = db.transaction(IDB_STORE, 'readwrite');
+                        tx.objectStore(IDB_STORE).delete(photoId);
+                    } catch (_) {}
+                }
+                try {
+                    const raw = localStorage.getItem(STORAGE_META_KEY);
+                    if (raw) {
+                        const filtered = JSON.parse(raw).filter(item => item.id !== photoId);
+                        localStorage.setItem(STORAGE_META_KEY, JSON.stringify(filtered));
+                    }
+                } catch (_) {}
+            }
+
+            async function clearInternalMemoryStorage() {
+                const db = await openInternalMemoryDB();
+                if (db) {
+                    try {
+                        const tx = db.transaction(IDB_STORE, 'readwrite');
+                        tx.objectStore(IDB_STORE).clear();
+                    } catch (_) {}
+                }
+                try {
+                    localStorage.removeItem(STORAGE_META_KEY);
+                } catch (_) {}
+            }
+
+            async function loadInternalMemoryOnBoot() {
+                const db = await openInternalMemoryDB();
+                if (db) {
+                    try {
+                        const items = await new Promise((resolve) => {
+                            const tx = db.transaction(IDB_STORE, 'readonly');
+                            const store = tx.objectStore(IDB_STORE);
+                            const req = store.getAll();
+                            req.onsuccess = () => resolve(req.result || []);
+                            req.onerror = () => resolve([]);
+                        });
+
+                        if (items && items.length > 0) {
+                            items.sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0));
+                            state.photos = items.slice(0, state.maxMemory).map(item => {
+                                const isVid = item.mediaType === 'video';
+                                let url = item.dataUrl;
+                                if (isVid && item.blob instanceof Blob) {
+                                    url = URL.createObjectURL(item.blob);
+                                } else if (!url && item.blob instanceof Blob) {
+                                    url = URL.createObjectURL(item.blob);
+                                }
+                                return {
+                                    ...item,
+                                    dataUrl: url
+                                };
+                            });
+                            updateMemoryHud();
+                            renderGalleryStrip();
+                            lcdStatusFooter.textContent = `MEMORI INTERNAL DIMUAT (${state.photos.length} FILE)`;
+                            return;
+                        }
+                    } catch (_) {}
+                }
+
+                // Fallback muat metadata foto dari localStorage jika IndexedDB kosong/tidak tersedia
+                try {
+                    const raw = localStorage.getItem(STORAGE_META_KEY);
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        if (Array.isArray(parsed) && parsed.length > 0) {
+                            state.photos = parsed.filter(p => p && p.dataUrl).slice(0, state.maxMemory);
+                            updateMemoryHud();
+                            renderGalleryStrip();
+                        }
+                    }
+                } catch (_) {}
             }
 
             // -----------------------------------------------------------------
@@ -1464,7 +1890,13 @@
 
             document.getElementById('modalDeletePhotoBtn').addEventListener('click', () => {
                 if (!state.activeModalPhotoId) return;
-                state.photos = state.photos.filter(p => p.id !== state.activeModalPhotoId);
+                const targetId = state.activeModalPhotoId;
+                const targetItem = state.photos.find(p => p.id === targetId);
+                if (targetItem && targetItem.mediaType === 'video' && typeof targetItem.dataUrl === 'string' && targetItem.dataUrl.startsWith('blob:')) {
+                    try { URL.revokeObjectURL(targetItem.dataUrl); } catch (_) {}
+                }
+                state.photos = state.photos.filter(p => p.id !== targetId);
+                removeMediaFromInternalMemory(targetId);
                 updateMemoryHud();
                 renderGalleryStrip();
                 closePhotoModal();
@@ -1478,9 +1910,16 @@
             });
 
             clearGalleryBtn.addEventListener('click', () => {
+                state.photos.forEach(p => {
+                    if (p.mediaType === 'video' && typeof p.dataUrl === 'string' && p.dataUrl.startsWith('blob:')) {
+                        try { URL.revokeObjectURL(p.dataUrl); } catch (_) {}
+                    }
+                });
                 state.photos = [];
+                clearInternalMemoryStorage();
                 updateMemoryHud();
                 renderGalleryStrip();
+                lcdStatusFooter.textContent = 'MEMORI INTERNAL DIFORMAT';
                 playUiBeep(600);
             });
 
@@ -1688,6 +2127,65 @@
                 lcdStatusFooter.textContent = 'MODE DEMO SENSOR 0.2 MP';
                 playUiBeep(1000);
             });
+            
+            // -----------------------------------------------------------------
+            // 9B. TEMA ANTARMUKA (LIQUID GLASS IPHONE, LEICA RED CAM, SONY, KODAK)
+            // -----------------------------------------------------------------
+            const UI_THEME_KEY = 'digicam_02mp_ui_theme_v1';
+            const uiThemeSelect = document.getElementById('uiThemeSelect');
+            const brandTitleEl = document.querySelector('h1.brand-font');
+            const sensorBadgeEl = document.querySelector('.digicam-body .font-mono');
+
+            const THEME_META = {
+                liquid_glass: {
+                    title: 'LIQUID GLASS • 0.2MP',
+                    badge: 'IOS GLASS'
+                },
+                leica_red: {
+                    title: 'LEICA M-0.2 RED',
+                    badge: 'RED DOT EDITION'
+                },
+                sony_cybershot: {
+                    title: 'CYBER-SHOT DSC-0.2',
+                    badge: 'SONY CCD'
+                },
+                kodak_gold: {
+                    title: 'KODAK GOLD 0.2MP',
+                    badge: 'FILM 2003'
+                }
+            };
+
+            function applyUiTheme(themeId, persist = true) {
+                const valid = Object.keys(THEME_META);
+                const chosen = valid.includes(themeId) ? themeId : 'liquid_glass';
+                state.uiTheme = chosen;
+                document.body.setAttribute('data-ui-theme', chosen);
+
+                if (uiThemeSelect && uiThemeSelect.value !== chosen) {
+                    uiThemeSelect.value = chosen;
+                }
+                const meta = THEME_META[chosen];
+                if (brandTitleEl && meta) brandTitleEl.textContent = meta.title;
+                if (sensorBadgeEl && meta) sensorBadgeEl.textContent = meta.badge;
+
+                if (persist) {
+                    try { localStorage.setItem(UI_THEME_KEY, chosen); } catch (_) {}
+                }
+            }
+
+            if (uiThemeSelect) {
+                uiThemeSelect.addEventListener('change', (e) => {
+                    applyUiTheme(e.target.value, true);
+                    playUiBeep(1320);
+                });
+            }
+
+            try {
+                const savedUi = localStorage.getItem(UI_THEME_KEY);
+                applyUiTheme(savedUi || state.uiTheme, false);
+            } catch (_) {
+                applyUiTheme(state.uiTheme, false);
+            }
 
             // -----------------------------------------------------------------
             // 10. INISIALISASI AWAL
@@ -1696,6 +2194,7 @@
             updateCaptureModeUi();
             osdTimestampPreview.textContent = getRetroTimestampString();
             updateMemoryHud();
+            loadInternalMemoryOnBoot();
             startViewfinderLoop();
             initWebcam(false);
         })();
