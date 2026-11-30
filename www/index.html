@@ -370,7 +370,23 @@
         }
         /* ===================================================================== */
 
-    </style>
+    
+        /* Indikator Level Suara Mikrofon (VU / Audio Meter) */
+        .mic-meter-bars {
+            display: inline-flex;
+            align-items: flex-end;
+            gap: 2px;
+            height: 12px;
+        }
+        .mic-meter-bar {
+            width: 3px;
+            height: 3px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.35);
+            transition: height 0.07s ease, background-color 0.08s ease;
+        }
+
+</style>
 </head>
 <body class="py-4 px-3 sm:px-6 flex flex-col items-center justify-center">
 
@@ -532,10 +548,22 @@
                             </div>
                         </div>
 
-                        <!-- Bar Info Bawah Bezel LCD -->
-                        <div class="flex items-center justify-between px-1 text-[11px] text-zinc-400 font-mono">
+                        <!-- Bar Info Bawah Bezel LCD + Indikator Suara Mic -->
+                        <div class="flex flex-wrap items-center justify-between gap-2 px-1 text-[11px] text-zinc-400 font-mono">
                             <span id="lcdStatusFooter">TFT COLOR LCD 1.8" • SIAP</span>
-                            <span id="liveSizeEstimate" class="text-amber-400">EST. FILE: ~18 KB</span>
+                            <div class="flex items-center gap-3">
+                                <div id="bottomMicIndicator" class="inline-flex items-center gap-1.5 text-emerald-300" title="Indikator Level Suara Mikrofon">
+                                    <span>🎤</span>
+                                    <span id="bottomMicBars" class="mic-meter-bars" aria-hidden="true">
+                                        <span class="mic-meter-bar"></span>
+                                        <span class="mic-meter-bar"></span>
+                                        <span class="mic-meter-bar"></span>
+                                        <span class="mic-meter-bar"></span>
+                                    </span>
+                                    <span id="bottomMicLevelText" class="text-[10px] font-bold text-zinc-400">OFF</span>
+                                </div>
+                                <span id="liveSizeEstimate" class="text-amber-400">EST. FILE: ~18 KB</span>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -658,9 +686,14 @@
                                 <span>🔊</span>
                                 <span>Klik</span>
                             </button>
-                            <button id="micToggleBtn" type="button" class="hw-btn py-2 px-2 rounded-xl text-[10px] font-bold flex items-center justify-center gap-1 cursor-pointer" title="Rekam audio mikrofon saat mode VIDEO">
+                            <button id="micToggleBtn" type="button" class="hw-btn py-2 px-2 rounded-xl text-[10px] font-bold flex items-center justify-center gap-1.5 cursor-pointer" title="Rekam audio mikrofon saat mode VIDEO">
                                 <span>🎤</span>
                                 <span>Mikrofon</span>
+                                <span id="btnMicBars" class="mic-meter-bars hidden" aria-hidden="true">
+                                    <span class="mic-meter-bar"></span>
+                                    <span class="mic-meter-bar"></span>
+                                    <span class="mic-meter-bar"></span>
+                                </span>
                             </button>
                         </div>
                     </div>
@@ -1524,6 +1557,9 @@
                     shutterActionLabel.textContent = 'JEPRET';
                     shutterActionLabel.className = 'text-[10px] font-bold tracking-wider text-zinc-400 uppercase';
                 }
+                if (typeof updateMicIndicatorUi === 'function') {
+                    updateMicIndicatorUi();
+                }
             }
 
             
@@ -1690,6 +1726,152 @@
                 } catch (_) {}
             }
 
+            
+            // -----------------------------------------------------------------
+            // 6D. INDIKATOR LEVEL SUARA MIKROFON DI BAGIAN BAWAH (NON-CRT)
+            // -----------------------------------------------------------------
+            const bottomMicIndicator = document.getElementById('bottomMicIndicator');
+            const bottomMicBarsEl = document.getElementById('bottomMicBars');
+            const bottomMicLevelText = document.getElementById('bottomMicLevelText');
+            const btnMicBarsEl = document.getElementById('btnMicBars');
+
+            let micMeterAudioCtx = null;
+            let micMeterAnalyser = null;
+            let micMeterSource = null;
+            let micMeterStream = null;
+            let micMeterDataArray = null;
+            let micMeterRafId = null;
+            let currentMicLevel = 0;
+
+            function setMeterBarsVisual(containerEl, level, active) {
+                if (!containerEl) return;
+                const bars = containerEl.querySelectorAll('.mic-meter-bar');
+                const maxH = containerEl.offsetHeight || 12;
+                bars.forEach((bar, idx) => {
+                    if (!active) {
+                        bar.style.height = '3px';
+                        bar.style.backgroundColor = 'rgba(255, 255, 255, 0.35)';
+                        return;
+                    }
+                    const threshold = (idx + 1) / bars.length;
+                    const lit = level >= threshold * 0.72;
+                    const barRatio = Math.min(1, Math.max(0.22, level * (0.75 + idx * 0.14)));
+                    bar.style.height = `${Math.max(3, Math.round(maxH * barRatio))}px`;
+                    if (!lit) {
+                        bar.style.backgroundColor = 'rgba(110, 231, 183, 0.35)';
+                    } else if (idx >= bars.length - 1 && level > 0.78) {
+                        bar.style.backgroundColor = '#f87171';
+                    } else if (idx >= bars.length - 2 && level > 0.48) {
+                        bar.style.backgroundColor = '#fbbf24';
+                    } else {
+                        bar.style.backgroundColor = '#34d399';
+                    }
+                });
+            }
+
+            function updateMicIndicatorUi() {
+                if (btnMicBarsEl) {
+                    btnMicBarsEl.classList.toggle('hidden', !state.micEnabled);
+                }
+                if (bottomMicLevelText) {
+                    if (!state.micEnabled && state.isRecording) {
+                        bottomMicLevelText.textContent = 'MUTE';
+                        bottomMicLevelText.className = 'text-[10px] font-bold text-rose-400';
+                    } else if (state.micEnabled && currentMicLevel > 0.05) {
+                        bottomMicLevelText.textContent = `${Math.min(99, Math.round(currentMicLevel * 100))}%`;
+                        bottomMicLevelText.className = 'text-[10px] font-bold text-emerald-300';
+                    } else if (state.micEnabled) {
+                        bottomMicLevelText.textContent = 'ON';
+                        bottomMicLevelText.className = 'text-[10px] font-bold text-emerald-300';
+                    } else {
+                        bottomMicLevelText.textContent = 'OFF';
+                        bottomMicLevelText.className = 'text-[10px] font-bold text-zinc-500';
+                    }
+                }
+                setMeterBarsVisual(bottomMicBarsEl, currentMicLevel, state.micEnabled && currentMicLevel > 0.03);
+                setMeterBarsVisual(btnMicBarsEl, currentMicLevel, state.micEnabled && currentMicLevel > 0.03);
+            }
+
+            function stopMicLevelMonitor() {
+                if (micMeterRafId) {
+                    cancelAnimationFrame(micMeterRafId);
+                    micMeterRafId = null;
+                }
+                if (micMeterSource) {
+                    try { micMeterSource.disconnect(); } catch (_) {}
+                    micMeterSource = null;
+                }
+                if (micMeterStream) {
+                    try { micMeterStream.getTracks().forEach(t => t.stop()); } catch (_) {}
+                    micMeterStream = null;
+                }
+                micMeterAnalyser = null;
+                micMeterDataArray = null;
+                currentMicLevel = 0;
+                updateMicIndicatorUi();
+            }
+
+            async function startMicLevelMonitor() {
+                stopMicLevelMonitor();
+                if (!state.micEnabled) {
+                    updateMicIndicatorUi();
+                    return;
+                }
+
+                updateMicIndicatorUi();
+
+                if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+                    try {
+                        micMeterStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+                        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                        if (AudioContextClass) {
+                            if (!micMeterAudioCtx) micMeterAudioCtx = new AudioContextClass();
+                            if (micMeterAudioCtx.state === 'suspended') {
+                                await micMeterAudioCtx.resume().catch(() => {});
+                            }
+                            micMeterAnalyser = micMeterAudioCtx.createAnalyser();
+                            micMeterAnalyser.fftSize = 256;
+                            micMeterAnalyser.smoothingTimeConstant = 0.72;
+                            micMeterSource = micMeterAudioCtx.createMediaStreamSource(micMeterStream);
+                            micMeterSource.connect(micMeterAnalyser);
+                            micMeterDataArray = new Uint8Array(micMeterAnalyser.frequencyBinCount);
+                        }
+                    } catch (_) {
+                        micMeterAnalyser = null;
+                    }
+                }
+
+                let simPhase = 0;
+                const tickMeter = () => {
+                    if (!state.micEnabled) {
+                        currentMicLevel = 0;
+                        updateMicIndicatorUi();
+                        return;
+                    }
+
+                    if (micMeterAnalyser && micMeterDataArray) {
+                        micMeterAnalyser.getByteFrequencyData(micMeterDataArray);
+                        let sum = 0;
+                        const len = Math.min(micMeterDataArray.length, 48);
+                        for (let i = 0; i < len; i++) {
+                            sum += micMeterDataArray[i];
+                        }
+                        const avg = sum / (len * 255);
+                        currentMicLevel = Math.min(1, Math.max(0.02, avg * 2.2));
+                    } else if (state.isRecording) {
+                        simPhase += 0.24;
+                        currentMicLevel = 0.28 + Math.abs(Math.sin(simPhase) * Math.cos(simPhase * 0.6)) * 0.55;
+                    } else {
+                        currentMicLevel = 0.08;
+                    }
+
+                    updateMicIndicatorUi();
+                    micMeterRafId = requestAnimationFrame(tickMeter);
+                };
+
+                micMeterRafId = requestAnimationFrame(tickMeter);
+            }
+
             // -----------------------------------------------------------------
             // 7. GALERI MEMORI & HUD UPDATE
             // -----------------------------------------------------------------
@@ -1779,7 +1961,99 @@
                 return new Blob([bytes], { type: mime });
             }
 
+
+            // -----------------------------------------------------------------
+            // APLIKASI ANDROID (Capacitor): simpan langsung ke galeri + popup
+            // -----------------------------------------------------------------
+            const isNativeApp = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
+
+            function showAppPopup(title, message, isError) {
+                const old = document.getElementById('appSavePopup');
+                if (old) old.remove();
+                const color = isError ? '#f43f5e' : '#10b981';
+                const wrap = document.createElement('div');
+                wrap.id = 'appSavePopup';
+                wrap.style.cssText = 'position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.72);padding:20px;';
+                const box = document.createElement('div');
+                box.style.cssText = 'max-width:330px;width:100%;background:#18181b;border:1px solid ' + color + ';border-radius:18px;padding:22px 20px 18px;text-align:center;color:#f4f4f5;font-family:Inter,system-ui,sans-serif;box-shadow:0 20px 50px rgba(0,0,0,.6);';
+                const icon = document.createElement('div');
+                icon.style.cssText = 'font-size:38px;line-height:1;margin-bottom:10px;';
+                icon.textContent = isError ? '⚠️' : '✅';
+                const h = document.createElement('div');
+                h.style.cssText = 'font-weight:800;font-size:16px;margin-bottom:8px;';
+                h.textContent = title;
+                const p = document.createElement('div');
+                p.style.cssText = 'font-size:12.5px;line-height:1.5;color:#a1a1aa;word-break:break-word;white-space:pre-line;margin-bottom:16px;';
+                p.textContent = message;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.textContent = 'OK';
+                btn.style.cssText = 'width:100%;padding:11px;border:0;border-radius:12px;background:' + color + ';color:#fff;font-weight:800;font-size:14px;cursor:pointer;';
+                btn.addEventListener('click', () => wrap.remove());
+                box.append(icon, h, p, btn);
+                wrap.appendChild(box);
+                wrap.addEventListener('click', (e) => { if (e.target === wrap) wrap.remove(); });
+                document.body.appendChild(wrap);
+            }
+
+            function blobToBase64(blob) {
+                return new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onloadend = () => resolve(String(reader.result).split(',')[1] || '');
+                    reader.onerror = () => reject(reader.error || new Error('Gagal membaca file'));
+                    reader.readAsDataURL(blob);
+                });
+            }
+
+            async function getPhotoBlob(photo) {
+                if (photo.blob) return photo.blob;
+                if (typeof photo.dataUrl === 'string' && photo.dataUrl.startsWith('data:')) return dataUrlToBlob(photo.dataUrl);
+                const res = await fetch(photo.dataUrl);
+                return await res.blob();
+            }
+
+            function buildMediaMeta(photo) {
+                const isVid = photo.mediaType === 'video';
+                const ext = isVid ? (photo.ext || 'webm') : 'jpg';
+                const mime = (isVid ? (photo.mimeType || 'video/webm') : 'image/jpeg').split(';')[0];
+                const filename = `DIGICAM_02MP_${isVid ? 'VID_' : ''}${photo.width}x${photo.height}_${Date.now()}.${ext}`;
+                return { isVid, ext, mime, filename };
+            }
+
+            // Simpan ke galeri: Foto -> Pictures/KameraRetro, Video -> Movies/KameraRetro
+            async function saveToGalleryNative(photo) {
+                const meta = buildMediaMeta(photo);
+                try {
+                    const plugin = window.Capacitor.Plugins && window.Capacitor.Plugins.MediaSaver;
+                    if (!plugin) throw new Error('Plugin penyimpanan tidak ditemukan');
+                    const blob = await getPhotoBlob(photo);
+                    const b64 = await blobToBase64(blob);
+                    const res = await plugin.save({ data: b64, filename: meta.filename, mimeType: meta.mime });
+                    const where = (res && res.path) ? res.path : ((meta.isVid ? 'Movies' : 'Pictures') + '/KameraRetro/' + meta.filename);
+                    showAppPopup(meta.isVid ? 'Video tersimpan' : 'Foto tersimpan', 'Tersimpan di memori internal:\n' + where + '\n\nBuka aplikasi Galeri / Foto untuk melihatnya.', false);
+                    showModalFeedback('Tersimpan: ' + where);
+                } catch (err) {
+                    showAppPopup('Gagal menyimpan', String((err && err.message) || err || 'Terjadi kesalahan'), true);
+                }
+            }
+
+            // Bagikan lewat menu share Android
+            async function shareNative(photo) {
+                const meta = buildMediaMeta(photo);
+                try {
+                    const { Filesystem, Share } = window.Capacitor.Plugins;
+                    const blob = await getPhotoBlob(photo);
+                    const b64 = await blobToBase64(blob);
+                    const saved = await Filesystem.writeFile({ path: meta.filename, data: b64, directory: 'CACHE' });
+                    await Share.share({ title: 'Kamera Retro 0.2 MP', files: [saved.uri] });
+                } catch (err) {
+                    if (err && /cancel/i.test(String(err.message || err))) return;
+                    showAppPopup('Gagal membagikan', String((err && err.message) || err || 'Terjadi kesalahan'), true);
+                }
+            }
+
             async function shareOrSavePhotoFile(photo) {
+                if (isNativeApp) { await shareNative(photo); return true; }
                 const isVid = photo.mediaType === 'video';
                 const ext = isVid ? (photo.ext || 'webm') : 'jpg';
                 const mime = isVid ? (photo.mimeType || 'video/webm') : 'image/jpeg';
@@ -1803,6 +2077,7 @@
             }
 
             async function triggerRobustDownload(photo) {
+                if (isNativeApp) { await saveToGalleryNative(photo); return; }
                 const isVid = photo.mediaType === 'video';
                 const ext = isVid ? (photo.ext || 'webm').toUpperCase() : 'JPG';
                 const filename = `DIGICAM_02MP_${isVid ? 'VID_' : ''}${photo.width}x${photo.height}_${Date.now()}.${ext.toLowerCase()}`;
@@ -1994,6 +2269,11 @@
                 state.micEnabled = !state.micEnabled;
                 micToggleBtn.classList.toggle('active-toggle', state.micEnabled);
                 playUiBeep(state.micEnabled ? 1400 : 900);
+                if (state.micEnabled) {
+                    startMicLevelMonitor();
+                } else {
+                    stopMicLevelMonitor();
+                }
             });
 
             document.addEventListener('keydown', (e) => {
