@@ -35,7 +35,6 @@ jobs:
           import android.Manifest;
           import android.content.ContentResolver;
           import android.content.ContentValues;
-          import android.content.Context;
           import android.media.MediaScannerConnection;
           import android.net.Uri;
           import android.os.Build;
@@ -64,87 +63,153 @@ jobs:
           )
           public class MediaSaverPlugin extends Plugin {
 
+              private String currentId = null;
+              private Uri currentUri = null;
+              private File currentFile = null;
+              private OutputStream currentOut = null;
+              private String currentRelative = null;
+              private String currentName = null;
+
               @PluginMethod
-              public void save(PluginCall call) {
+              public void saveChunk(PluginCall call) {
                   if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q
                           && getPermissionState("storage") != PermissionState.GRANTED) {
                       requestPermissionForAlias("storage", call, "storageCallback");
                       return;
                   }
-                  doSave(call);
+                  doChunk(call);
               }
 
               @PermissionCallback
               private void storageCallback(PluginCall call) {
                   if (getPermissionState("storage") == PermissionState.GRANTED) {
-                      doSave(call);
+                      doChunk(call);
                   } else {
                       call.reject("Izin penyimpanan ditolak");
                   }
               }
 
-              private void doSave(PluginCall call) {
-                  String data = call.getString("data");
+              private synchronized void doChunk(PluginCall call) {
+                  String data = call.getString("data", "");
+                  String uploadId = call.getString("uploadId", "x");
                   String filename = call.getString("filename", "kamera_retro.jpg");
                   String mime = call.getString("mimeType", "image/jpeg");
-                  if (data == null) {
-                      call.reject("Data kosong");
-                      return;
-                  }
+                  Integer indexObj = call.getInt("index", 0);
+                  Boolean lastObj = call.getBoolean("last", true);
+                  int index = indexObj == null ? 0 : indexObj.intValue();
+                  boolean last = lastObj == null || lastObj.booleanValue();
                   boolean isVideo = mime.startsWith("video");
+
                   try {
-                      byte[] bytes = Base64.decode(data, Base64.DEFAULT);
-                      String folder = isVideo ? Environment.DIRECTORY_MOVIES : Environment.DIRECTORY_PICTURES;
-                      String relative = folder + "/KameraRetro";
-                      Context ctx = getContext();
-                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                          ContentResolver resolver = ctx.getContentResolver();
-                          ContentValues values = new ContentValues();
-                          values.put(MediaStore.MediaColumns.DISPLAY_NAME, filename);
-                          values.put(MediaStore.MediaColumns.MIME_TYPE, mime);
-                          values.put(MediaStore.MediaColumns.RELATIVE_PATH, relative);
-                          values.put(MediaStore.MediaColumns.IS_PENDING, 1);
-                          Uri collection = isVideo
-                                  ? MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
-                                  : MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY);
-                          Uri uri = resolver.insert(collection, values);
-                          if (uri == null) {
-                              throw new Exception("MediaStore gagal membuat file");
-                          }
-                          OutputStream os = resolver.openOutputStream(uri);
-                          if (os == null) {
-                              throw new Exception("Tidak bisa membuka file tujuan");
-                          }
-                          try {
-                              os.write(bytes);
-                              os.flush();
-                          } finally {
-                              os.close();
-                          }
-                          ContentValues done = new ContentValues();
-                          done.put(MediaStore.MediaColumns.IS_PENDING, 0);
-                          resolver.update(uri, done, null, null);
-                      } else {
-                          File dir = new File(Environment.getExternalStoragePublicDirectory(folder), "KameraRetro");
-                          if (!dir.exists() && !dir.mkdirs()) {
-                              throw new Exception("Gagal membuat folder");
-                          }
-                          File out = new File(dir, filename);
-                          FileOutputStream fos = new FileOutputStream(out);
-                          try {
-                              fos.write(bytes);
-                              fos.flush();
-                          } finally {
-                              fos.close();
-                          }
-                          MediaScannerConnection.scanFile(ctx, new String[] { out.getAbsolutePath() }, new String[] { mime }, null);
+                      if (index == 0) {
+                          abortCurrent();
+                          openTarget(uploadId, filename, mime, isVideo);
+                      } else if (currentOut == null || currentId == null || !currentId.equals(uploadId)) {
+                          throw new Exception("Urutan data tidak valid");
                       }
+
+                      if (data != null && data.length() > 0) {
+                          byte[] bytes = Base64.decode(data, Base64.DEFAULT);
+                          currentOut.write(bytes);
+                      }
+
+                      if (last) {
+                          finishTarget(mime);
+                      }
+
                       JSObject ret = new JSObject();
-                      ret.put("path", relative + "/" + filename);
+                      ret.put("path", currentRelative + "/" + currentName);
+                      if (last) {
+                          resetState();
+                      }
                       call.resolve(ret);
                   } catch (Exception e) {
+                      abortCurrent();
                       call.reject("Gagal menyimpan: " + e.getMessage());
                   }
+              }
+
+              private void openTarget(String uploadId, String filename, String mime, boolean isVideo) throws Exception {
+                  String folder = isVideo ? Environment.DIRECTORY_MOVIES : Environment.DIRECTORY_PICTURES;
+                  currentId = uploadId;
+                  currentName = filename;
+                  currentRelative = folder + "/KameraRetro";
+
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                      ContentResolver resolver = getContext().getContentResolver();
+                      ContentValues values = new ContentValues();
+                      values.put(MediaStore.MediaColumns.DISPLAY_NAME, filename);
+                      values.put(MediaStore.MediaColumns.MIME_TYPE, mime);
+                      values.put(MediaStore.MediaColumns.RELATIVE_PATH, currentRelative);
+                      values.put(MediaStore.MediaColumns.IS_PENDING, 1);
+                      Uri collection = isVideo
+                              ? MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+                              : MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY);
+                      currentUri = resolver.insert(collection, values);
+                      if (currentUri == null) {
+                          throw new Exception("MediaStore gagal membuat file");
+                      }
+                      currentOut = resolver.openOutputStream(currentUri);
+                      if (currentOut == null) {
+                          throw new Exception("Tidak bisa membuka file tujuan");
+                      }
+                  } else {
+                      File dir = new File(Environment.getExternalStoragePublicDirectory(folder), "KameraRetro");
+                      if (!dir.exists() && !dir.mkdirs()) {
+                          throw new Exception("Gagal membuat folder");
+                      }
+                      currentFile = new File(dir, filename);
+                      currentOut = new FileOutputStream(currentFile);
+                  }
+              }
+
+              private void finishTarget(String mime) throws Exception {
+                  if (currentOut != null) {
+                      currentOut.flush();
+                      currentOut.close();
+                      currentOut = null;
+                  }
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                      if (currentUri != null) {
+                          ContentValues done = new ContentValues();
+                          done.put(MediaStore.MediaColumns.IS_PENDING, 0);
+                          getContext().getContentResolver().update(currentUri, done, null, null);
+                      }
+                  } else if (currentFile != null) {
+                      MediaScannerConnection.scanFile(
+                              getContext(),
+                              new String[] { currentFile.getAbsolutePath() },
+                              new String[] { mime },
+                              null);
+                  }
+              }
+
+              private void abortCurrent() {
+                  try {
+                      if (currentOut != null) {
+                          currentOut.close();
+                      }
+                  } catch (Exception ignored) {
+                  }
+                  try {
+                      if (currentUri != null) {
+                          getContext().getContentResolver().delete(currentUri, null, null);
+                      }
+                      if (currentFile != null && currentFile.exists()) {
+                          currentFile.delete();
+                      }
+                  } catch (Exception ignored) {
+                  }
+                  resetState();
+              }
+
+              private void resetState() {
+                  currentId = null;
+                  currentUri = null;
+                  currentFile = null;
+                  currentOut = null;
+                  currentName = null;
+                  currentRelative = null;
               }
           }
           EOF
@@ -182,7 +247,15 @@ jobs:
           EOF
 
       - run: npx cap sync android
-      - run: cd android && ./gradlew assembleDebug
+      - name: Build APK (ulangi bila unduhan gagal)
+        run: |
+          cd android
+          for i in 1 2 3; do
+            ./gradlew assembleDebug --no-daemon && exit 0
+            echo "Percobaan $i gagal, mengulang..."
+            sleep 30
+          done
+          exit 1
 
       - uses: actions/upload-artifact@v4
         with:
